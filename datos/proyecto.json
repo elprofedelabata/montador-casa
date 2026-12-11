@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "colocados": [],
   "muebles": [
     {
       "id": "f5t1trvu",
@@ -318,5 +317,15 @@
         }
       ]
     }
-  ]
+  ],
+  "colocados": [
+    {
+      "id": "u0x0dlnw",
+      "mueble": "f5t1trvu",
+      "x": -714.6,
+      "y": -311,
+      "rot": 180
+    }
+  ],
+  "actualizado": 1796987184998
 }
