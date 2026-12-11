@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "colocados": [],
+  "muebles": [
+    {
+      "id": "f5t1trvu",
+      "nombre": "Sofá",
+      "color": "#8fa8c8",
+      "piezas": [
+        {
+          "id": "8xtdw5af",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 210,
+          "fo": 90,
+          "al": 42
+        },
+        {
+          "id": "kx5wrwtt",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 42,
+          "an": 210,
+          "fo": 20,
+          "al": 40
+        },
+        {
+          "id": "reqm6wys",
+          "tipo": "caja",
+          "x": 0,
+          "y": 20,
+          "z": 42,
+          "an": 18,
+          "fo": 70,
+          "al": 22
+        },
+        {
+          "id": "f3cxl7wu",
+          "tipo": "caja",
+          "x": 192,
+          "y": 20,
+          "z": 42,
+          "an": 18,
+          "fo": 70,
+          "al": 22
+        }
+      ]
+    },
+    {
+      "id": "2za7gviq",
+      "nombre": "Cama 150",
+      "color": "#c9b48f",
+      "piezas": [
+        {
+          "id": "8w83qzf5",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 150,
+          "fo": 6,
+          "al": 110
+        },
+        {
+          "id": "t38bekmj",
+          "tipo": "caja",
+          "x": 0,
+          "y": 6,
+          "z": 0,
+          "an": 150,
+          "fo": 190,
+          "al": 30
+        },
+        {
+          "id": "ttmeczee",
+          "tipo": "caja",
+          "x": 0,
+          "y": 6,
+          "z": 30,
+          "an": 150,
+          "fo": 190,
+          "al": 22
+        }
+      ]
+    },
+    {
+      "id": "on3yot2h",
+      "nombre": "Mesa comedor",
+      "color": "#b08d6a",
+      "piezas": [
+        {
+          "id": "6sw0lyhp",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 72,
+          "an": 160,
+          "fo": 90,
+          "al": 3
+        },
+        {
+          "id": "cnm931lf",
+          "tipo": "caja",
+          "x": 3,
+          "y": 3,
+          "z": 0,
+          "an": 6,
+          "fo": 6,
+          "al": 72
+        },
+        {
+          "id": "wlpkp6kf",
+          "tipo": "caja",
+          "x": 151,
+          "y": 3,
+          "z": 0,
+          "an": 6,
+          "fo": 6,
+          "al": 72
+        },
+        {
+          "id": "w780szdn",
+          "tipo": "caja",
+          "x": 3,
+          "y": 81,
+          "z": 0,
+          "an": 6,
+          "fo": 6,
+          "al": 72
+        },
+        {
+          "id": "rws06040",
+          "tipo": "caja",
+          "x": 151,
+          "y": 81,
+          "z": 0,
+          "an": 6,
+          "fo": 6,
+          "al": 72
+        }
+      ]
+    },
+    {
+      "id": "5cbmnoj2",
+      "nombre": "Silla",
+      "color": "#b08d6a",
+      "piezas": [
+        {
+          "id": "ne4darot",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 44,
+          "an": 44,
+          "fo": 44,
+          "al": 4
+        },
+        {
+          "id": "c9hlmlh9",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "an": 44,
+          "fo": 4,
+          "al": 40
+        },
+        {
+          "id": "ghqimc6t",
+          "tipo": "caja",
+          "x": 2,
+          "y": 2,
+          "z": 0,
+          "an": 4,
+          "fo": 4,
+          "al": 44
+        },
+        {
+          "id": "rh7qjzh3",
+          "tipo": "caja",
+          "x": 38,
+          "y": 2,
+          "z": 0,
+          "an": 4,
+          "fo": 4,
+          "al": 44
+        },
+        {
+          "id": "3fbkocsj",
+          "tipo": "caja",
+          "x": 2,
+          "y": 38,
+          "z": 0,
+          "an": 4,
+          "fo": 4,
+          "al": 44
+        },
+        {
+          "id": "6usxdfy0",
+          "tipo": "caja",
+          "x": 38,
+          "y": 38,
+          "z": 0,
+          "an": 4,
+          "fo": 4,
+          "al": 44
+        }
+      ]
+    },
+    {
+      "id": "wlk4yysx",
+      "nombre": "Mesa redonda",
+      "color": "#e0c78a",
+      "piezas": [
+        {
+          "id": "wl4fl7dk",
+          "tipo": "cilindro",
+          "x": 0,
+          "y": 0,
+          "z": 72,
+          "an": 90,
+          "fo": 90,
+          "al": 3
+        },
+        {
+          "id": "whkk1arm",
+          "tipo": "cilindro",
+          "x": 40,
+          "y": 40,
+          "z": 3,
+          "an": 10,
+          "fo": 10,
+          "al": 69
+        },
+        {
+          "id": "066w32vv",
+          "tipo": "cilindro",
+          "x": 25,
+          "y": 25,
+          "z": 0,
+          "an": 40,
+          "fo": 40,
+          "al": 3
+        }
+      ]
+    },
+    {
+      "id": "gzqxkc8i",
+      "nombre": "Armario",
+      "color": "#d8d2c4",
+      "piezas": [
+        {
+          "id": "7awfunuz",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 120,
+          "fo": 60,
+          "al": 220
+        }
+      ]
+    },
+    {
+      "id": "2rtwstmo",
+      "nombre": "Escritorio",
+      "color": "#a8c49a",
+      "piezas": [
+        {
+          "id": "ksqxlgnu",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 72,
+          "an": 120,
+          "fo": 60,
+          "al": 3
+        },
+        {
+          "id": "uxm0whwr",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 3,
+          "fo": 60,
+          "al": 72
+        },
+        {
+          "id": "euw0pe2i",
+          "tipo": "caja",
+          "x": 117,
+          "y": 0,
+          "z": 0,
+          "an": 3,
+          "fo": 60,
+          "al": 72
+        }
+      ]
+    },
+    {
+      "id": "noc1ur7d",
+      "nombre": "Nevera",
+      "color": "#e8e8e8",
+      "piezas": [
+        {
+          "id": "cyfllkxy",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 60,
+          "fo": 65,
+          "al": 185
+        }
+      ]
+    }
+  ]
+}
