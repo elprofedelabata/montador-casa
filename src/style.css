@@ -67,6 +67,13 @@ header {
   color: var(--tinta);
   border-bottom-color: var(--tinta);
 }
+.nube {
+  justify-self: end;
+  display: inline-flex;
+  padding: 4px;
+  color: var(--suave);
+}
+.nube svg,
 .modos svg {
   width: 19px;
   height: 19px;
@@ -633,4 +640,68 @@ main {
 }
 .movil header {
   grid-template-columns: 1fr auto;
+}
+
+.nube[data-estado='al-dia'],
+.nube[data-estado='solo-lectura'] {
+  color: #3f8f5a;
+}
+.nube[data-estado='pendiente'],
+.nube[data-estado='subiendo'],
+.nube[data-estado='cargando'] {
+  color: var(--acento);
+}
+.nube[data-estado='error'] {
+  color: var(--rojo);
+}
+
+/* ---------- Ventana de sincronización ---------- */
+
+.dlg-sync {
+  max-width: 460px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  padding: 18px 22px;
+  color: var(--tinta);
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+.dlg-sync::backdrop {
+  background: rgba(40, 35, 30, 0.25);
+}
+.dlg-sync h3 {
+  margin: 0 0 8px;
+  font-family: var(--mano);
+  font-weight: normal;
+  font-size: 22px;
+}
+.dlg-sync p,
+.dlg-sync ol {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.dlg-sync ol {
+  padding-left: 20px;
+}
+.dlg-sync a {
+  color: var(--acento);
+}
+.dlg-sync .i-token {
+  width: 100%;
+  margin: 10px 0 2px;
+  padding: 6px 2px;
+  font-size: 14px;
+}
+.dlg-sync .botones {
+  margin-top: 14px;
+}
+.dlg-sync .botones span {
+  flex: 1;
+}
+.dlg-sync .botones button {
+  flex: 0 0 auto;
+}
+.dlg-sync .principal {
+  background: var(--tinta);
+  color: #fff;
 }

@@ -5,6 +5,7 @@ import { $, type Contexto, type Modo, type ModoUI } from './comun';
 import { crearConstruir, type ModoConstruir } from './construir';
 import { crearMontar } from './montar';
 import { store } from './store';
+import { alCambiarEstado, iniciarSync, ponerToken, token, traer, type EstadoSync } from './sync';
 import { crearVer } from './ver';
 
 registerSW({ immediate: true });
@@ -31,8 +32,30 @@ app.innerHTML = `
         <span>Ver</span>
       </button>
     </nav>
+    <button class="nube" aria-label="Sincronización con GitHub"></button>
   </header>
-  <main></main>`;
+  <main></main>
+  <dialog class="dlg-sync">
+    <form method="dialog">
+      <h3>Sincronizar con GitHub</h3>
+      <p>Los muebles y su colocación se guardan en el repositorio del proyecto, y el móvil (o cualquier otro equipo) los lee desde ahí.</p>
+      <p>Para <b>guardar</b> desde este equipo hace falta un token de GitHub con permiso de escritura en el repositorio:</p>
+      <ol>
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear un token (fine-grained)</a>.</li>
+        <li>En <i>Repository access</i>, elige <i>Only select repositories</i> → <b>montador-casa</b>.</li>
+        <li>En <i>Permissions → Repository permissions</i>, pon <i>Contents</i> en <b>Read and write</b>.</li>
+        <li>Créalo, cópialo y pégalo aquí.</li>
+      </ol>
+      <input class="i-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+      <p class="nota">El token se queda solo en este navegador y solo se envía a GitHub.</p>
+      <div class="botones">
+        <button value="quitar" class="b-quitar">Desconectar</button>
+        <span></span>
+        <button value="cancelar">Cancelar</button>
+        <button value="guardar" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>`;
 const main = $(app, 'main');
 
 let construir: ModoConstruir | undefined;
@@ -95,6 +118,54 @@ addEventListener('keydown', (e) => {
     store.rehacer();
   } else if (actual) creados[actual]?.teclado?.(e);
 });
+
+// ----- Sincronización con GitHub -----
+
+const NUBE = 'M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.9 9.2 4.7 4.7 0 0 0 7 18.5z';
+const MARCAS: Record<EstadoSync, string> = {
+  'sin-token': 'M4 4l16 16',
+  cargando: 'M12 11v5M9.8 13.8 12 16l2.2-2.2',
+  'al-dia': 'M9.5 14.2l1.8 1.8 3.4-3.6',
+  pendiente: 'M12 16.5v-5M9.8 13.7 12 11.5l2.2 2.2',
+  subiendo: 'M12 16.5v-5M9.8 13.7 12 11.5l2.2 2.2',
+  error: 'M12 11.3v3M12 16.6v.01',
+  'solo-lectura': 'M9.5 14.2l1.8 1.8 3.4-3.6',
+};
+const TEXTOS: Record<EstadoSync, string> = {
+  'sin-token': 'Sin guardar en GitHub: pulsa para conectar',
+  cargando: 'Buscando cambios en GitHub…',
+  'al-dia': 'Guardado en GitHub',
+  pendiente: 'Cambios pendientes de guardar en GitHub…',
+  subiendo: 'Guardando en GitHub…',
+  error: 'Error al sincronizar',
+  'solo-lectura': 'Datos cargados desde GitHub (pulsa para actualizar)',
+};
+const nube = $<HTMLButtonElement>(app, '.nube');
+alCambiarEstado((e, detalle) => {
+  nube.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${NUBE}"/><path d="${MARCAS[e]}"/></svg>`;
+  nube.title = TEXTOS[e] + (detalle ? `: ${detalle}` : '');
+  nube.dataset.estado = e;
+});
+const dlg = $<HTMLDialogElement>(app, '.dlg-sync');
+const inToken = $<HTMLInputElement>(app, '.i-token');
+nube.addEventListener('click', () => {
+  if (movil) {
+    void traer(true);
+    return;
+  }
+  inToken.value = '';
+  inToken.placeholder = token() ? 'Ya hay un token guardado (pega otro para cambiarlo)' : 'github_pat_…';
+  $<HTMLButtonElement>(app, '.b-quitar').hidden = !token();
+  dlg.showModal();
+});
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue === 'guardar' && inToken.value.trim()) ponerToken(inToken.value);
+  else if (dlg.returnValue === 'quitar') ponerToken('');
+  else return;
+  inToken.value = '';
+  void traer(false);
+});
+iniciarSync(movil);
 
 const inicial = location.hash.slice(1) as Modo;
 irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');

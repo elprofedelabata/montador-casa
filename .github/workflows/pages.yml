@@ -3,6 +3,9 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: [main]
+    # guardar muebles desde la app no tiene que volver a publicar la web
+    paths-ignore:
+      - 'datos/**'
   workflow_dispatch:
 
 permissions:

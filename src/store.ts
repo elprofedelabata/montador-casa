@@ -32,7 +32,12 @@ export interface Proyecto {
   version: 1;
   muebles: Mueble[];
   colocados: Colocado[];
+  /** momento del último cambio (ms); sirve para saber qué copia es más reciente al sincronizar */
+  actualizado?: number;
 }
+
+/** De dónde viene un cambio: hecho aquí o traído de la copia guardada en GitHub */
+export type Origen = 'local' | 'remoto';
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -97,7 +102,7 @@ class Store {
   private adelante: string[] = [];
   private ultimaClave = '';
   private ultimaVez = 0;
-  private oyentes = new Set<() => void>();
+  private oyentes = new Set<(origen: Origen) => void>();
   private temporizador = 0;
 
   constructor() {
@@ -111,7 +116,7 @@ class Store {
     addEventListener('pagehide', () => this.guardar());
   }
 
-  on(f: () => void) {
+  on(f: (origen: Origen) => void) {
     this.oyentes.add(f);
     return () => this.oyentes.delete(f);
   }
@@ -158,12 +163,22 @@ class Store {
     });
   }
 
+  /** Pone los datos traídos de la copia remota (sin tocar su fecha ni el historial de deshacer) */
+  aplicarRemoto(p: Proyecto) {
+    this.datos = { version: 1, muebles: p.muebles, colocados: p.colocados, actualizado: p.actualizado ?? 0 };
+    this.atras.length = 0;
+    this.adelante.length = 0;
+    this.ultimaClave = '';
+    this.avisar('remoto');
+  }
+
   mueble(id: string): Mueble | undefined {
     return this.datos.muebles.find((m) => m.id === id);
   }
 
-  private avisar() {
-    this.oyentes.forEach((f) => f());
+  private avisar(origen: Origen = 'local') {
+    if (origen === 'local') this.datos.actualizado = Date.now();
+    this.oyentes.forEach((f) => f(origen));
     clearTimeout(this.temporizador);
     this.temporizador = window.setTimeout(() => this.guardar(), 300);
   }
