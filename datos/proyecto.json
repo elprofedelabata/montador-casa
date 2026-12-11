@@ -339,7 +339,21 @@
       "x": -707.9,
       "y": -429.1,
       "rot": 0
+    },
+    {
+      "id": "b83iwijb",
+      "mueble": "2rtwstmo",
+      "x": 132.3,
+      "y": -45,
+      "rot": 0
+    },
+    {
+      "id": "y76obcx1",
+      "mueble": "5cbmnoj2",
+      "x": 133.6,
+      "y": -119.8,
+      "rot": 0
     }
   ],
-  "actualizado": 1796987202644
+  "actualizado": 1796987210951
 }
