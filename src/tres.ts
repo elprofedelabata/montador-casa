@@ -2,6 +2,7 @@ import * as THREE from 'three';
 // la librería solo exporta un objeto por defecto (sus tipos declaran funciones sueltas)
 import polygonClipping, { type MultiPolygon, type Pair, type Polygon } from 'polygon-clipping';
 import { C } from './comun';
+import { objetoArmarios } from './armarios';
 import { huella, type Muro3D, type Plano } from './geom';
 import type { Mueble, Proyecto } from './store';
 
@@ -137,7 +138,8 @@ export function objetoCasa(pl: Plano): THREE.Group {
   const g = new THREE.Group();
   const paredes = pl.muros3d.filter((w) => !w.color);
   for (const w of pl.muros3d) {
-    const b = w.color ? bloque(false, w.color) : new THREE.Mesh(cajaG, material('#fbfaf6'));
+    if (w.color) continue; // armarios empotrados: se dibujan aparte, como armarios
+    const b = new THREE.Mesh(cajaG, material('#fbfaf6'));
     b.scale.set(w.largo, w.z1 - w.z0, w.grosor);
     b.position.set(w.c.x, (w.z0 + w.z1) / 2, w.c.y);
     b.rotation.y = -w.ang;
@@ -157,6 +159,7 @@ export function objetoCasa(pl: Plano): THREE.Group {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(lineas, 3));
   g.add(new THREE.LineSegments(geo, lineaTinta));
+  g.add(objetoArmarios(pl, 'boceto'));
 
   const suelo = new THREE.MeshLambertMaterial({ color: '#e7e0d2' });
   for (const e of pl.estancias) {

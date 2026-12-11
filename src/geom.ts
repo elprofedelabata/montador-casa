@@ -159,6 +159,9 @@ export interface Armario {
   /** extremos del frente */
   a: V;
   b: V;
+  /** altura y profundidad */
+  alto: number;
+  fondo: number;
 }
 
 export interface Plano {
@@ -244,7 +247,7 @@ export function procesarCasa(casa: Casa): Plano {
         const atras = cara - lado * fondo;
         const P = (sv: number, off: number) => suma(enPared(sv), escalar(n, off));
         const poly = [P(h0, cara), P(h1, cara), P(h1, atras), P(h0, atras)];
-        pl.armarios.push({ poly, a: P(h0, cara), b: P(h1, cara) });
+        pl.armarios.push({ poly, a: P(h0, cara), b: P(h1, cara), alto, fondo });
         pl.obstaculos.push(poly);
         pl.muros3d.push({
           c: P((h0 + h1) / 2, (cara + atras) / 2),

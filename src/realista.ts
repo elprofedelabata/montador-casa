@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { puntoEnPoly, v, type Plano } from './geom';
+import { objetoArmarios } from './armarios';
 import { cajaG, materialReal, plantaMuro, unir } from './tres';
 
 /**
@@ -103,7 +104,8 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
 
   // muros (las caras de cajas solapadas coinciden y no se notan)
   for (const w of pl.muros3d) {
-    const b = new THREE.Mesh(cajaG, w.color ? materialReal(ARMARIO, 0.5) : pared);
+    if (w.color) continue; // armarios empotrados: se dibujan aparte, como armarios
+    const b = new THREE.Mesh(cajaG, pared);
     b.scale.set(w.largo, w.z1 - w.z0, w.grosor);
     b.position.set(w.c.x, (w.z0 + w.z1) / 2, w.c.y);
     b.rotation.y = -w.ang;
@@ -217,6 +219,8 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
     ventana.add(vidrio);
     g.add(ventana);
   }
+
+  g.add(objetoArmarios(pl, 'realista'));
 
   return { casa: g, techo };
 }

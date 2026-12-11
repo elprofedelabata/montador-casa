@@ -28,7 +28,7 @@ interface Materiales {
 }
 
 let mats: Materiales | null = null;
-function materiales(): Materiales {
+export function materiales(): Materiales {
   return (mats ??= {
     hoja: new THREE.MeshStandardMaterial({ color: '#f4f3ef', roughness: 0.45 }),
     marco: new THREE.MeshStandardMaterial({ color: '#f6f5f1', roughness: 0.5 }),
@@ -45,7 +45,9 @@ function materiales(): Materiales {
   });
 }
 
-const boceto = new THREE.MeshLambertMaterial({
+const manillaBoceto = new THREE.MeshLambertMaterial({ color: '#6b645a' });
+
+export const boceto = new THREE.MeshLambertMaterial({
   color: '#efe9dd',
   polygonOffset: true,
   polygonOffsetFactor: 1,
@@ -53,7 +55,7 @@ const boceto = new THREE.MeshLambertMaterial({
 });
 
 /** Caja en coordenadas locales de la puerta: x a lo largo del muro, y hacia arriba, z a través del muro */
-function pieza(
+export function pieza(
   padre: THREE.Object3D,
   mat: THREE.Material,
   tam: [number, number, number],
@@ -176,11 +178,9 @@ export function objetoPuertas(pl: Plano, estilo: Estilo): { grupo: THREE.Group; 
         for (const z of [GRUESO_HOJA / 2, -GRUESO_HOJA / 2])
           pieza(pivote, M.ranura, [ancho - 0.4, 0.5, 0.3], [cx, alto - 38, z]);
       }
-      if (real && M) {
-        // manilla en las dos caras, cerca del canto de cierre, con la palanca hacia la bisagra
-        const xm = hacia * (ancho - 7);
-        for (const z of [GRUESO_HOJA / 2, -GRUESO_HOJA / 2]) manilla(pivote, xm, z, -hacia, M.metal);
-      }
+      // manilla en las dos caras, cerca del canto de cierre, con la palanca hacia la bisagra
+      const xm = hacia * (ancho - 7);
+      for (const z of [GRUESO_HOJA / 2, -GRUESO_HOJA / 2]) manilla(pivote, xm, z, -hacia, M ? M.metal : manillaBoceto);
       pivote.traverse((o) => (o.userData.hueco = indice));
       // girando el pivote un ángulo θ, el canto (hacia·ancho, 0) pasa a z = -hacia·ancho·sen θ:
       // para que acabe en el lado `lado`, θ = -hacia·lado·90°

@@ -90,7 +90,7 @@ export function crearVer(movil: boolean): ModoUI {
     sol.shadow.radius = 3;
     escena.add(sol.target);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap; // (PCFSoft ya no existe en esta versión de three)
     const pmrem = new THREE.PMREMGenerator(renderer);
     const entorno = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
