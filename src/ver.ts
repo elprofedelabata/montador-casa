@@ -34,7 +34,7 @@ export function crearVer(movil: boolean): ModoUI {
           <span>Maqueta</span>
         </button>
         <button data-m="paseo" title="Recorrer la casa por dentro">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.3" r="1.8"/><path d="M12.6 8 11.4 14l2.3 3.4-.6 3.6M11.4 14l-2 3.3-2.1 3M12.5 9.4l3 2.4 1.8 2.6M12.4 9.4 9.6 11.3l-1.1 2.9"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="silueta"><circle cx="13.4" cy="3.9" r="2.3" fill="currentColor" stroke="none"/><path d="m12.7 8.4-1 5.4" stroke-width="3.8"/><path d="m11.6 14 2.1 3.1.3 4M11.6 14l-1.9 3.3-2.3 3.2M12.5 9.4l2.3 2.1 2.2 1M12.3 9.5l-2.6 1.8-1 2.6" stroke-width="2.4"/></svg>
           <span>Pasear</span>
         </button>
       </div>
