@@ -318,49 +318,6 @@
       ]
     }
   ],
-  "colocados": [
-    {
-      "id": "u0x0dlnw",
-      "mueble": "f5t1trvu",
-      "x": -714.6,
-      "y": -311,
-      "rot": 180
-    },
-    {
-      "id": "3wgw0b34",
-      "mueble": "on3yot2h",
-      "x": -426.3,
-      "y": -484.5,
-      "rot": 0
-    },
-    {
-      "id": "ty4znh98",
-      "mueble": "wlk4yysx",
-      "x": -707.9,
-      "y": -429.1,
-      "rot": 0
-    },
-    {
-      "id": "b83iwijb",
-      "mueble": "2rtwstmo",
-      "x": 132.3,
-      "y": -45,
-      "rot": 0
-    },
-    {
-      "id": "y76obcx1",
-      "mueble": "5cbmnoj2",
-      "x": 133.6,
-      "y": -119.8,
-      "rot": 0
-    },
-    {
-      "id": "mea2u360",
-      "mueble": "noc1ur7d",
-      "x": -75.6,
-      "y": -283.5,
-      "rot": 0
-    }
-  ],
-  "actualizado": 1796987214878
+  "colocados": [],
+  "actualizado": 1796996280593
 }
