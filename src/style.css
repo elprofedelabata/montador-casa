@@ -473,16 +473,64 @@ main {
   position: absolute;
   inset: 0;
 }
-.ver-barra {
+/* selector de modo: el principal, centrado y con texto */
+.ver-modos {
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
-.ver-barra .sep {
-  width: 1px;
-  align-self: stretch;
-  margin: 2px 4px;
-  background: var(--linea);
+.ver-modos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px 7px 11px;
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--suave);
+}
+.ver-modos button:hover {
+  border-color: transparent;
+  color: var(--tinta);
+}
+.ver-modos button.on {
+  background: var(--tinta);
+  color: #fff;
+}
+/* selector de estilo: secundario, discreto, solo iconos */
+.ver-estilos {
+  top: 12px;
+  right: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+.ver-estilos button {
+  display: inline-flex;
+  padding: 5px;
+  color: var(--suave);
+  border-radius: 6px;
+}
+.ver-estilos button.on {
+  color: var(--acento);
+  background: rgba(47, 111, 222, 0.1);
+  border-color: transparent;
+}
+.ver-modos svg,
+.ver-estilos svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* en el móvil no hay sitio para los dos arriba: el estilo baja a la siguiente línea */
+.movil .ver-estilos {
+  top: 66px;
 }
 .aviso {
   position: absolute;

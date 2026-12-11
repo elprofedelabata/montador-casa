@@ -28,12 +28,23 @@ export function crearVer(movil: boolean): ModoUI {
   const el = crearEl(`
     <section class="modo ver">
       <div class="vista3d"></div>
-      <div class="flotante ver-barra">
-        <button data-m="maqueta" class="on">Maqueta</button>
-        <button data-m="paseo">Pasear</button>
-        <span class="sep"></span>
-        <button data-e="boceto" title="Dibujo a línea, sin texturas">Boceto</button>
-        <button data-e="realista" title="Con materiales y texturas sencillas">Realista</button>
+      <div class="flotante ver-modos" role="group" aria-label="Modo de visualización">
+        <button data-m="maqueta" class="on" title="Ver la casa entera desde fuera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.5 7.8v8.4L12 21l8.5-4.8V7.8z"/><path d="M3.5 7.8 12 12.6l8.5-4.8M12 12.6V21"/></svg>
+          <span>Maqueta</span>
+        </button>
+        <button data-m="paseo" title="Recorrer la casa por dentro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.3" r="1.8"/><path d="M12.6 8 11.4 14l2.3 3.4-.6 3.6M11.4 14l-2 3.3-2.1 3M12.5 9.4l3 2.4 1.8 2.6M12.4 9.4 9.6 11.3l-1.1 2.9"/></svg>
+          <span>Pasear</span>
+        </button>
+      </div>
+      <div class="flotante ver-estilos" role="group" aria-label="Estilo">
+        <button data-e="boceto" title="Boceto: dibujo a línea, sin texturas" aria-label="Boceto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 5.6 15 15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L9 18.4z"/><path d="m14.2 6.4 3.4 3.4"/></svg>
+        </button>
+        <button data-e="realista" title="Realista: materiales y texturas sencillas" aria-label="Realista">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15.5-4.8-4.8L6.5 19"/></svg>
+        </button>
       </div>
       <div class="aviso" hidden></div>
       <div class="mira" hidden></div>
