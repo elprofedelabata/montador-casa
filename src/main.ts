@@ -4,7 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { $, type Contexto, type Modo, type ModoUI } from './comun';
 import { crearConstruir, type ModoConstruir } from './construir';
 import { crearMontar } from './montar';
-import { esProyecto, store } from './store';
+import { store } from './store';
 import { crearVer } from './ver';
 
 registerSW({ immediate: true });
@@ -18,19 +18,21 @@ app.innerHTML = `
   <header>
     <span class="marca">montador·casa</span>
     <nav class="modos">
-      <button data-modo="montar">Montar</button>
-      <button data-modo="construir">Construir</button>
-      <button data-modo="ver">Ver</button>
+      <button data-modo="montar" title="Colocar los muebles en el plano">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 12h7M13.5 3.5v6.5M13.5 14v6.5M10.5 12v3"/></svg>
+        <span>Montar</span>
+      </button>
+      <button data-modo="construir" title="Diseñar muebles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12.5" width="8" height="8" rx="1"/><rect x="12.5" y="12.5" width="8" height="8" rx="1"/><rect x="8" y="3.5" width="8" height="8" rx="1"/></svg>
+        <span>Construir</span>
+      </button>
+      <button data-modo="ver" title="Ver la casa en 3D">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Ver</span>
+      </button>
     </nav>
-    <div class="acciones">
-      <button class="b-deshacer escritorio" title="Deshacer (Ctrl+Z)">↶</button>
-      <button class="b-rehacer escritorio" title="Rehacer (Ctrl+Y)">↷</button>
-      <button class="b-exportar escritorio" title="Descargar los muebles y su colocación en un archivo">Exportar</button>
-      <button class="b-importar" title="Cargar un archivo exportado">Importar</button>
-    </div>
   </header>
-  <main></main>
-  <input class="f-importar" type="file" accept=".json,application/json" hidden>`;
+  <main></main>`;
 const main = $(app, 'main');
 
 let construir: ModoConstruir | undefined;
@@ -78,10 +80,7 @@ app.querySelectorAll<HTMLButtonElement>('nav button').forEach((b) =>
   b.addEventListener('click', () => irA(b.dataset.modo as Modo)),
 );
 
-// ----- Deshacer / rehacer y teclado -----
-
-$(app, '.b-deshacer').addEventListener('click', () => store.deshacer());
-$(app, '.b-rehacer').addEventListener('click', () => store.rehacer());
+// ----- Deshacer / rehacer (solo con el teclado) y teclado de cada modo -----
 
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea, select')) return;
@@ -95,33 +94,6 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     store.rehacer();
   } else if (actual) creados[actual]?.teclado?.(e);
-});
-
-// ----- Exportar / importar -----
-
-$(app, '.b-exportar').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(store.datos, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `casa-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-
-const fImportar = $<HTMLInputElement>(app, '.f-importar');
-$(app, '.b-importar').addEventListener('click', () => fImportar.click());
-fImportar.addEventListener('change', async () => {
-  const f = fImportar.files?.[0];
-  fImportar.value = '';
-  if (!f) return;
-  try {
-    const d = JSON.parse(await f.text());
-    if (!esProyecto(d)) throw new Error('formato');
-    if (!movil && !confirm('Se sustituirán los muebles y su colocación actuales. ¿Continuar?')) return;
-    store.reemplazar(d);
-  } catch {
-    alert('Ese archivo no es una exportación válida de montador·casa.');
-  }
 });
 
 const inicial = location.hash.slice(1) as Modo;

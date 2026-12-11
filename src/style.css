@@ -48,6 +48,9 @@ header {
   gap: 4px;
 }
 .modos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--mano);
   font-size: 18px;
   padding: 2px 14px;
@@ -64,13 +67,14 @@ header {
   color: var(--tinta);
   border-bottom-color: var(--tinta);
 }
-.acciones {
-  display: flex;
-  gap: 2px;
-  justify-content: flex-end;
-}
-.acciones button {
-  color: var(--suave);
+.modos svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 button {
@@ -624,8 +628,7 @@ main {
 
 /* ---------- Móvil: solo visor ---------- */
 
-.movil .modos,
-.movil .escritorio {
+.movil .modos {
   display: none;
 }
 .movil header {
