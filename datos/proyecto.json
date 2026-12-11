@@ -349,7 +349,14 @@
       "x": -47,
       "y": -918,
       "rot": 0
+    },
+    {
+      "id": "cniv6cap",
+      "mueble": "mw6r85ux",
+      "x": -227,
+      "y": -918,
+      "rot": 0
     }
   ],
-  "actualizado": 1797010807095
+  "actualizado": 1797010811637
 }
