@@ -130,8 +130,8 @@ export async function traer(soloLectura: boolean) {
   }
 }
 
-/** Arranca la sincronización. En el móvil solo se lee. */
-export function iniciarSync(soloLectura: boolean) {
+/** Arranca la sincronización (en modo visita solo se lee). Devuelve la primera carga. */
+export function iniciarSync(soloLectura: boolean): Promise<void> {
   if (!soloLectura) {
     store.on((origen) => {
       if (origen !== 'local' || !token()) return;
@@ -151,5 +151,5 @@ export function iniciarSync(soloLectura: boolean) {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && estado !== 'pendiente' && estado !== 'subiendo') void traer(soloLectura);
   });
-  void traer(soloLectura);
+  return traer(soloLectura);
 }

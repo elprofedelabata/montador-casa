@@ -172,7 +172,20 @@ dlg.addEventListener('close', () => {
   // con o sin token cambia el modo (edición o visita): se recarga para empezar limpio
   location.reload();
 });
-iniciarSync(visita);
+// ----- Arranque: primero los datos, luego la app -----
 
-const inicial = location.hash.slice(1) as Modo;
-irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');
+async function arrancar() {
+  const primeraCarga = iniciarSync(visita);
+  // si GitHub tarda o no hay conexión, se arranca igualmente con lo que haya en este navegador
+  await Promise.race([primeraCarga, new Promise((r) => setTimeout(r, 8000))]);
+  await document.fonts?.ready;
+  const inicial = location.hash.slice(1) as Modo;
+  irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');
+  // se deja pintar la app un momento antes de quitar la pantalla de carga
+  setTimeout(() => {
+    const carga = document.getElementById('carga');
+    carga?.classList.add('fuera');
+    setTimeout(() => carga?.remove(), 400);
+  }, 60);
+}
+void arrancar();

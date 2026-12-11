@@ -7,8 +7,63 @@
     <link rel="icon" href="./icono.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icono-192.png" />
     <title>Montador de casa</title>
+    <style>
+      /* pantalla de carga: va aquí para verse antes de que llegue nada más */
+      #carga {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #f7f5f0;
+        color: #2b2b2b;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 0.35s;
+      }
+      #carga.fuera {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #carga svg {
+        width: 76px;
+        height: 76px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #carga .trazo {
+        stroke-dasharray: 160;
+        stroke-dashoffset: 160;
+        animation: dibujar 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes dibujar {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      #carga .nombre {
+        font-family: 'Architects Daughter', 'Segoe Print', cursive;
+        font-size: 24px;
+      }
+      #carga .texto {
+        font-size: 13px;
+        color: #8a857c;
+      }
+    </style>
   </head>
   <body>
+    <div id="carga" role="status" aria-live="polite">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="trazo" d="M14 30 L32 15 L50 30 M19 26 V49 H45 V26 M28 49 V37 H36 V49" />
+      </svg>
+      <div class="nombre">montador·casa</div>
+      <div class="texto">Cargando la casa…</div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
