@@ -40,10 +40,10 @@ export function crearVer(movil: boolean): ModoUI {
       </div>
       <div class="flotante ver-estilos" role="group" aria-label="Estilo">
         <button data-e="boceto" title="Boceto: dibujo a línea, sin texturas" aria-label="Boceto">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 5.6 15 15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L9 18.4z"/><path d="m14.2 6.4 3.4 3.4"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M11.8 4.2 4.2 11.8M16 5.3 5.3 16M18.7 8 8 18.7M19.8 12.2l-7.6 7.6" stroke-width="1.1"/></svg>
         </button>
         <button data-e="realista" title="Realista: materiales y texturas sencillas" aria-label="Realista">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15.5-4.8-4.8L6.5 19"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" class="relleno"/><circle cx="9" cy="8.8" r="2.4" class="brillo"/></svg>
         </button>
       </div>
       <div class="aviso" hidden></div>

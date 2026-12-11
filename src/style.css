@@ -473,11 +473,10 @@ main {
   position: absolute;
   inset: 0;
 }
-/* selector de modo: el principal, centrado y con texto */
+/* selector de modo: el principal, a la izquierda y con texto */
 .ver-modos {
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 12px;
   padding: 4px;
   gap: 4px;
   border-radius: 12px;
@@ -528,9 +527,18 @@ main {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* en el móvil no hay sitio para los dos arriba: el estilo baja a la siguiente línea */
-.movil .ver-estilos {
-  top: 66px;
+.ver-estilos svg .relleno {
+  fill: currentColor;
+  fill-opacity: 0.3;
+}
+.ver-estilos svg .brillo {
+  fill: #fff;
+  stroke: none;
+}
+/* en el móvil, un poco más compactos para que quepan en la misma línea */
+.movil .ver-modos button {
+  padding: 7px 11px 7px 9px;
+  font-size: 14px;
 }
 .aviso {
   position: absolute;
