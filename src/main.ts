@@ -13,6 +13,10 @@ registerSW({ immediate: true });
 // En móvil/tablet solo se habilita el visor
 const movil = matchMedia('(hover: none) and (pointer: coarse)').matches;
 document.documentElement.classList.toggle('movil', movil);
+// Sin token de GitHub la app es solo de visita (solo el visor), también en el ordenador:
+// quien abre el enlace ve la casa pero no puede cambiar nada.
+const visita = movil || !token();
+document.documentElement.classList.toggle('visita', visita);
 
 const app = document.getElementById('app')!;
 app.innerHTML = `
@@ -39,7 +43,7 @@ app.innerHTML = `
     <form method="dialog">
       <h3>Sincronizar con GitHub</h3>
       <p>Los muebles y su colocación se guardan en el repositorio del proyecto, y el móvil (o cualquier otro equipo) los lee desde ahí.</p>
-      <p>Para <b>guardar</b> desde este equipo hace falta un token de GitHub con permiso de escritura en el repositorio:</p>
+      <p>Para <b>editar y guardar</b> desde este equipo hace falta un token de GitHub con permiso de escritura en el repositorio. Sin él, la app es solo de visita.</p>
       <ol>
         <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear un token (fine-grained)</a>.</li>
         <li>En <i>Repository access</i>, elige <i>Only select repositories</i> → <b>montador-casa</b>.</li>
@@ -81,7 +85,7 @@ function crear(m: Modo): ModoUI {
 }
 
 function irA(m: Modo) {
-  if (movil) m = 'ver';
+  if (visita) m = 'ver';
   if (m === actual) return;
   if (actual) {
     creados[actual]!.desactivar();
@@ -138,7 +142,9 @@ const TEXTOS: Record<EstadoSync, string> = {
   pendiente: 'Cambios pendientes de guardar en GitHub…',
   subiendo: 'Guardando en GitHub…',
   error: 'Error al sincronizar',
-  'solo-lectura': 'Datos cargados desde GitHub (pulsa para actualizar)',
+  'solo-lectura': movil
+    ? 'Datos cargados desde GitHub (pulsa para actualizar)'
+    : 'Modo visita: pulsa para editar con tu token de GitHub',
 };
 const nube = $<HTMLButtonElement>(app, '.nube');
 alCambiarEstado((e, detalle) => {
@@ -163,9 +169,10 @@ dlg.addEventListener('close', () => {
   else if (dlg.returnValue === 'quitar') ponerToken('');
   else return;
   inToken.value = '';
-  void traer(false);
+  // con o sin token cambia el modo (edición o visita): se recarga para empezar limpio
+  location.reload();
 });
-iniciarSync(movil);
+iniciarSync(visita);
 
 const inicial = location.hash.slice(1) as Modo;
 irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');

@@ -633,12 +633,12 @@ main {
   text-align: center;
 }
 
-/* ---------- Móvil: solo visor ---------- */
+/* ---------- Visita (móvil o sin token): solo visor ---------- */
 
-.movil .modos {
+.visita .modos {
   display: none;
 }
-.movil header {
+.visita header {
   grid-template-columns: 1fr auto;
 }
 
