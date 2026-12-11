@@ -318,6 +318,14 @@
       ]
     }
   ],
-  "colocados": [],
-  "actualizado": 1797010743350
+  "colocados": [
+    {
+      "id": "i24ph02o",
+      "mueble": "2za7gviq",
+      "x": -137,
+      "y": -835,
+      "rot": 0
+    }
+  ],
+  "actualizado": 1797010777054
 }
