@@ -316,6 +316,23 @@
           "al": 185
         }
       ]
+    },
+    {
+      "id": "mw6r85ux",
+      "nombre": "Mesita de noche",
+      "color": "#d4a5a5",
+      "piezas": [
+        {
+          "id": "ogsxowfq",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -327,5 +344,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797010777054
+  "actualizado": 1797010787394
 }
