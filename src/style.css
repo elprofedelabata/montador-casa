@@ -536,12 +536,25 @@ main {
 .movil .accion {
   pointer-events: auto;
   top: auto;
-  bottom: calc(40px + env(safe-area-inset-bottom));
+  /* encima del joystick, a la derecha */
+  bottom: calc(28px + 120px + 18px + env(safe-area-inset-bottom));
   left: auto;
   right: 28px;
   transform: none;
-  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
   font-size: 15px;
+}
+.accion svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .accion kbd {
   display: inline-block;
@@ -555,7 +568,7 @@ main {
 }
 .joystick {
   position: absolute;
-  left: 28px;
+  right: 28px;
   bottom: calc(28px + env(safe-area-inset-bottom));
   width: 120px;
   height: 120px;

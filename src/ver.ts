@@ -12,6 +12,15 @@ import { C } from './comun';
 const OJOS = 160; // altura de la vista al pasear (cm)
 const RADIO = 22; // "grosor" de la persona para no atravesar paredes
 const VELOCIDAD = 150; // andando, cm/s (corriendo, el doble)
+const VELOCIDAD_MOVIL = 210; // en el móvil se anda algo más rápido
+const RETROCESO_MOVIL = 45; // en el móvil la cámara va un poco por detrás de los ojos: se ve más espacio
+const ANCHO_VISTA_MIN = 70; // ángulo de visión horizontal mínimo al pasear (grados), para pantallas en vertical
+
+// iconos del botón de puertas (móvil): la puerta como quedará al pulsar
+const ICONO_ABRIR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18"/><path d="M15 3l4.5 1.6v15.2L15 21" /><circle cx="12.5" cy="12.5" r=".9" fill="currentColor"/></svg>';
+const ICONO_CERRAR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V3h12v18"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></svg>';
 const ALCANCE = 220; // distancia máxima para abrir una puerta (cm)
 
 export function crearVer(movil: boolean): ModoUI {
@@ -170,6 +179,7 @@ export function crearVer(movil: boolean): ModoUI {
     if (!w || !h) return;
     renderer.setSize(w, h);
     camara.aspect = w / h;
+    if (modo === 'paseo') camara.fov = fovPaseo();
     camara.updateProjectionMatrix();
     if (!encuadrada) {
       encuadrada = true;
@@ -199,10 +209,11 @@ export function crearVer(movil: boolean): ModoUI {
       guardada = { pos: camara.position.clone(), target: orbita.target.clone() };
       orbita.enabled = false;
       const { pos, hacia } = puntoDeInicio();
-      camara.position.set(pos.x, OJOS, pos.y);
+      jugador.set(pos.x, OJOS, pos.y);
+      camara.position.copy(jugador);
       camara.lookAt(hacia.x, OJOS, hacia.y);
       vel.set(0, 0);
-      camara.fov = 75;
+      camara.fov = fovPaseo();
       camara.updateProjectionMatrix();
       const e = new THREE.Euler().setFromQuaternion(camara.quaternion, 'YXZ');
       yaw = e.y;
@@ -263,7 +274,7 @@ export function crearVer(movil: boolean): ModoUI {
   const huecosActuales = () => (estilo === 'realista' && real ? real.puertas : puertasBoceto);
   let apuntada: number | null = null;
   const rayoMira = new THREE.Raycaster();
-  rayoMira.far = ALCANCE;
+  rayoMira.far = ALCANCE + (movil ? RETROCESO_MOVIL : 0);
 
   /** Gira las hojas según el progreso de cada puerta, en los dos estilos */
   function moverPuertas() {
@@ -279,8 +290,7 @@ export function crearVer(movil: boolean): ModoUI {
 
   function alternarPuerta(i: number) {
     // no se cierra encima de alguien que está en el hueco
-    const p = camara.position;
-    if (abierta[i] && circuloChoca(v(p.x, p.z), RADIO, [puertasBoceto.huecos[i].poly])) return;
+    if (abierta[i] && circuloChoca(v(jugador.x, jugador.z), RADIO, [puertasBoceto.huecos[i].poly])) return;
     abierta[i] = !abierta[i];
   }
 
@@ -298,7 +308,9 @@ export function crearVer(movil: boolean): ModoUI {
     accion.hidden = apuntada === null;
     if (apuntada !== null) {
       const texto = abierta[apuntada] ? 'Cerrar puerta' : 'Abrir puerta';
-      accion.innerHTML = movil ? texto : `<kbd>E</kbd> ${texto}`;
+      accion.innerHTML = movil
+        ? `${abierta[apuntada] ? ICONO_CERRAR : ICONO_ABRIR}<span>${texto}</span>`
+        : `<kbd>E</kbd> ${texto}`;
     }
     mira.classList.toggle('activa', apuntada !== null);
   }
@@ -413,6 +425,26 @@ export function crearVer(movil: boolean): ModoUI {
 
   const vel = new THREE.Vector2(); // velocidad en planta (cm/s), con aceleración y frenada suaves
   let paso = 0; // fase del balanceo al andar
+  const jugador = new THREE.Vector3(); // posición de los ojos de quien pasea (la cámara puede ir detrás)
+
+  /** Ángulo de visión vertical: en pantallas en vertical se abre para no ver la casa "por un tubo" */
+  function fovPaseo() {
+    const base = 75;
+    if (camara.aspect >= 1) return base;
+    const necesario = (2 * Math.atan(Math.tan(((ANCHO_VISTA_MIN / 2) * Math.PI) / 180) / camara.aspect) * 180) / Math.PI;
+    return Math.min(110, Math.max(base, necesario));
+  }
+
+  /** Coloca la cámara: en el móvil, un poco por detrás de los ojos sin atravesar paredes */
+  function colocarCamara(obstaculos: V[][]) {
+    camara.position.copy(jugador);
+    if (!movil) return;
+    const atras = v(Math.sin(yaw), Math.cos(yaw));
+    const libre = rayo(v(jugador.x, jugador.z), atras, obstaculos);
+    const d = Math.max(0, Math.min(RETROCESO_MOVIL, libre - 12));
+    camara.position.x += atras.x * d;
+    camara.position.z += atras.y * d;
+  }
 
   function andar(dt: number) {
     let f = mando.f;
@@ -427,7 +459,7 @@ export function crearVer(movil: boolean): ModoUI {
       r /= l;
     }
     const corre = teclas.has('ShiftLeft') || teclas.has('ShiftRight');
-    const rapidez = VELOCIDAD * (corre ? 2 : 1);
+    const rapidez = (movil ? VELOCIDAD_MOVIL : VELOCIDAD) * (corre ? 2 : 1);
     const dir = new THREE.Vector3();
     camara.getWorldDirection(dir);
     dir.y = 0;
@@ -441,7 +473,7 @@ export function crearVer(movil: boolean): ModoUI {
     puertasBoceto.huecos.forEach((h, i) => {
       if (progreso[i] < 0.9) obstaculos.push(h.poly);
     });
-    const p = camara.position;
+    const p = jugador;
     const dx = vel.x * dt;
     const dz = vel.y * dt;
     if (!circuloChoca(v(p.x + dx, p.z), RADIO, obstaculos)) p.x += dx;
@@ -454,6 +486,7 @@ export function crearVer(movil: boolean): ModoUI {
     if (v01 > 0.05) paso += dt * vel.length() * 0.045;
     const objetivoY = OJOS + Math.sin(paso) * 1.3 * v01;
     p.y += (objetivoY - p.y) * Math.min(1, dt * 12);
+    colocarCamara(obstaculos);
   }
 
   let antes = 0;
