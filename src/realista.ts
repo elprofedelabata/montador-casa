@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { puntoEnPoly, v, type Plano } from './geom';
 import { objetoArmarios } from './armarios';
+import { objetoVentanas } from './ventanas';
 import { cajaG, materialReal, plantaMuro, unir } from './tres';
 
 /**
@@ -183,43 +184,7 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
     console.warn('No se pudo calcular el rodapié', err);
   }
 
-  // ventanas: marco blanco con parteluz y cristal
-  const cristal = new THREE.MeshStandardMaterial({
-    color: '#cfe3ee',
-    roughness: 0.05,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.25,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  for (const h of pl.huecos3d) {
-    if (h.z0 <= 0.01) continue; // puertas: hueco libre
-    const [p0, p1, p2, p3] = h.poly;
-    const a = v((p0.x + p3.x) / 2, (p0.y + p3.y) / 2);
-    const b = v((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-    const largo = Math.hypot(b.x - a.x, b.y - a.y);
-    const alto = h.z1 - h.z0;
-    const ventana = new THREE.Group();
-    ventana.position.set((a.x + b.x) / 2, (h.z0 + h.z1) / 2, (a.y + b.y) / 2);
-    ventana.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x);
-    const pieza = (sx: number, sy: number, px: number, py: number) => {
-      const m = new THREE.Mesh(cajaG, blanco);
-      m.scale.set(sx, sy, 7);
-      m.position.set(px, py, 0);
-      ventana.add(m);
-    };
-    const M = 6; // ancho del marco
-    pieza(largo, M, 0, alto / 2 - M / 2);
-    pieza(largo, M, 0, -alto / 2 + M / 2);
-    pieza(M, alto, -largo / 2 + M / 2, 0);
-    pieza(M, alto, largo / 2 - M / 2, 0);
-    if (largo > 80) pieza(M * 1.4, alto, 0, 0); // ventana de dos hojas
-    const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(largo - M, alto - M), cristal);
-    ventana.add(vidrio);
-    g.add(ventana);
-  }
-
+  g.add(objetoVentanas(pl, 'realista'));
   g.add(objetoArmarios(pl, 'realista'));
 
   return { casa: g, techo };

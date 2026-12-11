@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import polygonClipping, { type MultiPolygon, type Pair, type Polygon } from 'polygon-clipping';
 import { C } from './comun';
 import { objetoArmarios } from './armarios';
+import { objetoVentanas } from './ventanas';
 import { huella, type Muro3D, type Plano } from './geom';
 import type { Mueble, Proyecto } from './store';
 
@@ -160,6 +161,7 @@ export function objetoCasa(pl: Plano): THREE.Group {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(lineas, 3));
   g.add(new THREE.LineSegments(geo, lineaTinta));
   g.add(objetoArmarios(pl, 'boceto'));
+  g.add(objetoVentanas(pl, 'boceto'));
 
   const suelo = new THREE.MeshLambertMaterial({ color: '#e7e0d2' });
   for (const e of pl.estancias) {
