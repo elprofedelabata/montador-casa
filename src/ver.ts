@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { $, crearEl, type ModoUI } from './comun';
-import { PLANO, centroide, circuloChoca, rayo, v, type V } from './geom';
+import { PLANO, caja, centroide, circuloChoca, puntoEnPoly, rayo, v, type Poly, type V } from './geom';
+import { Rejilla } from './camino';
 import { objetoPuertas, type HuecoPuerta } from './puertas';
 import { store } from './store';
 import { objetoCasaRealista } from './realista';
@@ -37,12 +38,9 @@ export function crearVer(movil: boolean): ModoUI {
       <div class="aviso" hidden></div>
       <div class="mira" hidden></div>
       <button class="accion" hidden></button>
-      <div class="joystick" hidden><div class="palanca"></div></div>
     </section>`);
   const vista = $<HTMLDivElement>(el, '.vista3d');
   const aviso = $<HTMLDivElement>(el, '.aviso');
-  const joy = $<HTMLDivElement>(el, '.joystick');
-  const palanca = $<HTMLDivElement>(el, '.palanca');
   const mira = $<HTMLDivElement>(el, '.mira');
   const accion = $<HTMLButtonElement>(el, '.accion');
 
@@ -169,7 +167,6 @@ export function crearVer(movil: boolean): ModoUI {
   let muebles: THREE.Group | null = null;
   let guardada: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
   const teclas = new Set<string>();
-  const mando = { f: 0, r: 0 };
   let yaw = 0;
   let pitch = 0;
 
@@ -219,7 +216,7 @@ export function crearVer(movil: boolean): ModoUI {
       yaw = e.y;
       pitch = 0;
       aplicarMirada();
-      joy.hidden = !movil;
+      cancelarRuta();
       paso = 0;
       mostrarAviso();
     } else {
@@ -233,7 +230,7 @@ export function crearVer(movil: boolean): ModoUI {
         orbita.target.copy(guardada.target);
       }
       orbita.update();
-      joy.hidden = true;
+      cancelarRuta();
       aviso.hidden = true;
       mira.hidden = accion.hidden = true;
     }
@@ -320,7 +317,7 @@ export function crearVer(movil: boolean): ModoUI {
 
   function mostrarAviso() {
     if (movil) {
-      aviso.hidden = true;
+      pista();
       return;
     }
     aviso.innerHTML =
@@ -373,52 +370,138 @@ export function crearVer(movil: boolean): ModoUI {
   addEventListener('keyup', (e) => teclas.delete(e.code));
   addEventListener('blur', () => teclas.clear());
 
-  // ----- Táctil: arrastrar para mirar, joystick para andar -----
+  // ----- Táctil: arrastrar para mirar, tocar para ir -----
 
-  let tocando: { id: number; x: number; y: number } | null = null;
+  let tocando: { id: number; x: number; y: number; x0: number; y0: number; t0: number } | null = null;
+  let miradaManual = 0; // momento del último giro con el dedo (pausa el giro automático)
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (modo !== 'paseo' || !movil) return;
-    tocando = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    tocando = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() };
   });
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (!tocando || e.pointerId !== tocando.id) return;
     yaw -= (e.clientX - tocando.x) * 0.005;
     pitch = Math.max(-1.3, Math.min(1.3, pitch - (e.clientY - tocando.y) * 0.005));
-    tocando = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    tocando.x = e.clientX;
+    tocando.y = e.clientY;
+    if (Math.hypot(e.clientX - tocando.x0, e.clientY - tocando.y0) > 10) miradaManual = performance.now();
     aplicarMirada();
   });
-  const finToque = (e: PointerEvent) => {
-    if (tocando?.id === e.pointerId) tocando = null;
-  };
-  renderer.domElement.addEventListener('pointerup', finToque);
-  renderer.domElement.addEventListener('pointercancel', finToque);
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (tocando?.id !== e.pointerId) return;
+    const t = tocando;
+    tocando = null;
+    // un toque corto y sin arrastrar: ir allí (o abrir la puerta tocada)
+    if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 10 && performance.now() - t.t0 < 500) tocar(e.clientX, e.clientY);
+  });
+  renderer.domElement.addEventListener('pointercancel', () => (tocando = null));
 
-  joy.addEventListener('pointerdown', (e) => {
-    joy.setPointerCapture(e.pointerId);
-    moverMando(e);
-  });
-  joy.addEventListener('pointermove', (e) => {
-    if (joy.hasPointerCapture(e.pointerId)) moverMando(e);
-  });
-  const soltarMando = () => {
-    mando.f = mando.r = 0;
-    palanca.style.transform = '';
-  };
-  joy.addEventListener('pointerup', soltarMando);
-  joy.addEventListener('pointercancel', soltarMando);
-  function moverMando(e: PointerEvent) {
-    const r = joy.getBoundingClientRect();
-    const rad = r.width / 2;
-    let dx = (e.clientX - r.left - rad) / rad;
-    let dy = (e.clientY - r.top - rad) / rad;
-    const l = Math.hypot(dx, dy);
-    if (l > 1) {
-      dx /= l;
-      dy /= l;
+  /** Pista breve al empezar a pasear en el móvil */
+  let pistaT = 0;
+  function pista() {
+    aviso.innerHTML = '<b>Toca el suelo para ir</b><br>Arrastra para mirar · toca una puerta para abrirla';
+    aviso.hidden = false;
+    clearTimeout(pistaT);
+    pistaT = window.setTimeout(() => (aviso.hidden = true), 3500);
+  }
+
+  // ----- Ir tocando: ruta, marcador de destino y puertas -----
+
+  let ruta: V[] | null = null;
+  let puertaAlLlegar: number | null = null;
+  let atascado = 0;
+  const marcador = new THREE.Mesh(
+    new THREE.RingGeometry(13, 19, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: C.acento, transparent: true, opacity: 0.85, depthWrite: false }),
+  );
+  marcador.visible = false;
+  marcador.renderOrder = 2;
+  escena.add(marcador);
+
+  function cancelarRuta() {
+    ruta = null;
+    puertaAlLlegar = null;
+    marcador.visible = false;
+  }
+
+  /** Huellas de los muebles colocados: no se atraviesan */
+  function obstaculosMuebles(): Poly[] {
+    return store.datos.colocados.flatMap((c) => {
+      const m = store.mueble(c.mueble);
+      return m ? [caja(m, c)] : [];
+    });
+  }
+
+  function irA(destino: V) {
+    const rej = new Rejilla(PLANO.caja, 400);
+    // las puertas cerradas no cuentan: se abren solas al llegar a ellas
+    rej.bloquear([...PLANO.obstaculos, ...obstaculosMuebles()], RADIO + 2);
+    const r = rej.camino(v(jugador.x, jugador.z), destino);
+    if (!r || !r.length) {
+      cancelarRuta();
+      return;
     }
-    mando.r = dx;
-    mando.f = -dy;
-    palanca.style.transform = `translate(${dx * rad * 0.6}px, ${dy * rad * 0.6}px)`;
+    ruta = r;
+    atascado = 0;
+    const fin = r[r.length - 1];
+    marcador.position.set(fin.x, 1, fin.y);
+    marcador.visible = true;
+  }
+
+  function tocar(cx: number, cy: number) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+    const r = new THREE.Raycaster();
+    r.setFromCamera(ndc, camara);
+    const esReal = estilo === 'realista' && real;
+    const objetos: THREE.Object3D[] = [
+      huecosActuales().grupo,
+      esReal ? real!.casa : casaBoceto,
+      esReal ? real!.terreno : terrenoBoceto,
+    ];
+    if (muebles) objetos.push(muebles);
+    const hit = r.intersectObjects(objetos, true).find((h) => !(h.object instanceof THREE.LineSegments));
+    if (!hit) return;
+    const hueco = hit.object.userData.hueco;
+    if (typeof hueco === 'number') {
+      tocarPuerta(hueco);
+      return;
+    }
+    let destino = v(hit.point.x, hit.point.z);
+    // si se toca una pared o un mueble, se va al pie, por este lado
+    if (hit.face && Math.abs(hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y) < 0.5) {
+      const d = v(r.ray.direction.x, r.ray.direction.z);
+      const l = Math.hypot(d.x, d.y) || 1;
+      destino = v(destino.x - (d.x / l) * 35, destino.y - (d.y / l) * 35);
+    }
+    irA(destino);
+  }
+
+  /** Puerta tocada: si está cerca se abre o cierra; si no, se va hasta ella y luego se abre o cierra */
+  function tocarPuerta(i: number) {
+    const poly = puertasBoceto.huecos[i].poly;
+    const c = centroide(poly);
+    if (Math.hypot(c.x - jugador.x, c.y - jugador.z) <= ALCANCE) {
+      cancelarRuta();
+      alternarPuerta(i);
+      return;
+    }
+    // delante de la puerta, por el lado en el que se está
+    const [p0, p1, , p3] = poly;
+    const L = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const n = v(-(p1.y - p0.y) / L, (p1.x - p0.x) / L);
+    const t = Math.hypot(p0.x - p3.x, p0.y - p3.y);
+    const lado = Math.sign((jugador.x - c.x) * n.x + (jugador.z - c.y) * n.y) || 1;
+    irA(v(c.x + n.x * lado * (t / 2 + 60), c.y + n.y * lado * (t / 2 + 60)));
+    if (ruta) puertaAlLlegar = i;
+  }
+
+  /** ¿Cruza el tramo a→b el polígono? (por muestreo) */
+  function cruza(a: V, b: V, poly: Poly) {
+    for (let s = 0; s <= 12; s++) {
+      if (puntoEnPoly(v(a.x + ((b.x - a.x) * s) / 12, a.y + ((b.y - a.y) * s) / 12), poly)) return true;
+    }
+    return false;
   }
 
   // ----- Bucle -----
@@ -426,6 +509,44 @@ export function crearVer(movil: boolean): ModoUI {
   const vel = new THREE.Vector2(); // velocidad en planta (cm/s), con aceleración y frenada suaves
   let paso = 0; // fase del balanceo al andar
   const jugador = new THREE.Vector3(); // posición de los ojos de quien pasea (la cámara puede ir detrás)
+
+  /** Velocidad hacia el siguiente punto de la ruta, abriendo puertas por el camino y girando la vista */
+  function seguirRuta(objetivo: THREE.Vector2, rapidez: number, dt: number) {
+    if (!ruta) return;
+    const pos = v(jugador.x, jugador.z);
+    let sig = ruta[0];
+    while (ruta.length > 1 && Math.hypot(sig.x - pos.x, sig.y - pos.y) < 12) {
+      ruta.shift();
+      sig = ruta[0];
+    }
+    const dx = sig.x - pos.x;
+    const dz = sig.y - pos.y;
+    const d = Math.hypot(dx, dz);
+    if (ruta.length === 1 && d < 6) {
+      // llegada
+      const i = puertaAlLlegar;
+      cancelarRuta();
+      if (i !== null) alternarPuerta(i);
+      return;
+    }
+    const frenada = ruta.length === 1 ? Math.min(1, d / 50) : 1;
+    objetivo.set((dx / d) * rapidez * Math.max(0.25, frenada), (dz / d) * rapidez * Math.max(0.25, frenada));
+    // puertas cerradas que se cruzan en el siguiente tramo: se abren al acercarse
+    puertasBoceto.huecos.forEach((h, i) => {
+      if (abierta[i] || !cruza(pos, sig, h.poly)) return;
+      const c = centroide(h.poly);
+      if (Math.hypot(c.x - pos.x, c.y - pos.y) < RADIO + 110) abierta[i] = true;
+    });
+    // la vista gira sola hacia donde se va (salvo si se acaba de mirar con el dedo)
+    if (performance.now() - miradaManual > 1500) {
+      const meta = Math.atan2(-dx, -dz);
+      let dif = meta - yaw;
+      dif = Math.atan2(Math.sin(dif), Math.cos(dif));
+      yaw += dif * Math.min(1, dt * 3);
+      pitch += (-0.08 - pitch) * Math.min(1, dt * 2);
+      aplicarMirada();
+    }
+  }
 
   /** Ángulo de visión vertical: en pantallas en vertical se abre para no ver la casa "por un tubo" */
   function fovPaseo() {
@@ -447,8 +568,8 @@ export function crearVer(movil: boolean): ModoUI {
   }
 
   function andar(dt: number) {
-    let f = mando.f;
-    let r = mando.r;
+    let f = 0;
+    let r = 0;
     if (teclas.has('KeyW') || teclas.has('ArrowUp')) f += 1;
     if (teclas.has('KeyS') || teclas.has('ArrowDown')) f -= 1;
     if (teclas.has('KeyD') || teclas.has('ArrowRight')) r += 1;
@@ -465,21 +586,31 @@ export function crearVer(movil: boolean): ModoUI {
     dir.y = 0;
     dir.normalize();
     const objetivo = new THREE.Vector2((dir.x * f - dir.z * r) * rapidez, (dir.z * f + dir.x * r) * rapidez);
+    if (f || r) cancelarRuta(); // mover a mano anula el ir tocando
+    else if (ruta) seguirRuta(objetivo, rapidez, dt);
     vel.lerp(objetivo, 1 - Math.exp(-dt * 10));
     if (vel.lengthSq() < 1) vel.set(0, 0);
 
-    // paredes y puertas cerradas (o a medio abrir)
-    const obstaculos = [...PLANO.obstaculos];
+    // paredes, muebles y puertas cerradas (o a medio abrir)
+    const obstaculos = [...PLANO.obstaculos, ...obstaculosMuebles()];
     puertasBoceto.huecos.forEach((h, i) => {
       if (progreso[i] < 0.9) obstaculos.push(h.poly);
     });
     const p = jugador;
     const dx = vel.x * dt;
     const dz = vel.y * dt;
+    const antesX = p.x;
+    const antesZ = p.z;
     if (!circuloChoca(v(p.x + dx, p.z), RADIO, obstaculos)) p.x += dx;
     else vel.x = 0;
     if (!circuloChoca(v(p.x, p.z + dz), RADIO, obstaculos)) p.z += dz;
     else vel.y = 0;
+    // si siguiendo una ruta no se avanza durante un rato (algo en medio), se abandona
+    if (ruta) {
+      const avance = Math.hypot(p.x - antesX, p.z - antesZ) / Math.max(dt, 1e-3);
+      atascado = avance < 8 ? atascado + dt : 0;
+      if (atascado > 1.5) cancelarRuta();
+    }
 
     // balanceo suave de la cabeza al andar
     const v01 = Math.min(1, vel.length() / VELOCIDAD);
@@ -506,6 +637,7 @@ export function crearVer(movil: boolean): ModoUI {
     if (modo === 'paseo') {
       andar(dt);
       actualizarMira();
+      if (marcador.visible) marcador.scale.setScalar(1 + Math.sin(t / 180) * 0.08);
     } else orbita.update();
     renderer.render(escena, camara);
   }

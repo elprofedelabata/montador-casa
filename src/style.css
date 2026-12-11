@@ -536,8 +536,7 @@ main {
 .movil .accion {
   pointer-events: auto;
   top: auto;
-  /* encima del joystick, a la derecha */
-  bottom: calc(28px + 120px + 18px + env(safe-area-inset-bottom));
+  bottom: calc(28px + env(safe-area-inset-bottom));
   left: auto;
   right: 28px;
   transform: none;
@@ -565,29 +564,6 @@ main {
   border-radius: 4px;
   font: 600 11px/16px system-ui, sans-serif;
   text-align: center;
-}
-.joystick {
-  position: absolute;
-  right: 28px;
-  bottom: calc(28px + env(safe-area-inset-bottom));
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 1.5px solid var(--tinta);
-  background: rgba(255, 255, 255, 0.5);
-  touch-action: none;
-}
-.palanca {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
-  border-radius: 50%;
-  background: var(--tinta);
-  opacity: 0.7;
-  pointer-events: none;
 }
 
 /* ---------- Móvil: solo visor ---------- */
