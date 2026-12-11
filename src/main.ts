@@ -174,10 +174,17 @@ dlg.addEventListener('close', () => {
 });
 // ----- Arranque: primero los datos, luego la app -----
 
+const DURACION_MINIMA_CARGA = 2500; // ms
+
 async function arrancar() {
   const primeraCarga = iniciarSync(visita);
-  // si GitHub tarda o no hay conexión, se arranca igualmente con lo que haya en este navegador
-  await Promise.race([primeraCarga, new Promise((r) => setTimeout(r, 8000))]);
+  const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  await Promise.all([
+    // si GitHub tarda o no hay conexión, se arranca igualmente con lo que haya en este navegador
+    Promise.race([primeraCarga, esperar(8000)]),
+    // la pantalla de carga se ve al menos 2,5 s desde que se abre la página
+    esperar(DURACION_MINIMA_CARGA - performance.now()),
+  ]);
   await document.fonts?.ready;
   const inicial = location.hash.slice(1) as Modo;
   irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');
