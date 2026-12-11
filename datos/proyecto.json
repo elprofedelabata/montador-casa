@@ -342,7 +342,14 @@
       "x": -137,
       "y": -835,
       "rot": 0
+    },
+    {
+      "id": "qfoii6lm",
+      "mueble": "mw6r85ux",
+      "x": -47,
+      "y": -918,
+      "rot": 0
     }
   ],
-  "actualizado": 1797010797974
+  "actualizado": 1797010807095
 }
