@@ -339,24 +339,24 @@
     {
       "id": "i24ph02o",
       "mueble": "2za7gviq",
-      "x": -137,
+      "x": -124.4,
       "y": -835,
       "rot": 0
     },
     {
       "id": "qfoii6lm",
       "mueble": "mw6r85ux",
-      "x": -47,
+      "x": -34.4,
       "y": -918,
       "rot": 0
     },
     {
       "id": "cniv6cap",
       "mueble": "mw6r85ux",
-      "x": -227,
+      "x": -214.4,
       "y": -918,
       "rot": 0
     }
   ],
-  "actualizado": 1797010811637
+  "actualizado": 1797072644828
 }
