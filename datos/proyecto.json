@@ -333,6 +333,23 @@
           "al": 45
         }
       ]
+    },
+    {
+      "id": "q6i7np3q",
+      "nombre": "Mueble nuevo",
+      "color": "#b7a6d1",
+      "piezas": [
+        {
+          "id": "m9gxaso2",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -358,5 +375,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797072644828
+  "actualizado": 1797072719483
 }
