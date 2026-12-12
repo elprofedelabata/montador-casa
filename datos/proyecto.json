@@ -390,23 +390,6 @@
           "al": 20
         }
       ]
-    },
-    {
-      "id": "dsc46ryu",
-      "nombre": "Mueble nuevo",
-      "color": "#9cc5c0",
-      "piezas": [
-        {
-          "id": "34bp8wpt",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 100,
-          "fo": 50,
-          "al": 75
-        }
-      ]
     }
   ],
   "colocados": [
@@ -439,5 +422,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797073342529
+  "actualizado": 1797073525863
 }
