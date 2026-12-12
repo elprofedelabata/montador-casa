@@ -282,6 +282,9 @@ export const CASA: Casa = {
     // puerta de 89 cm del baño 1, en la pared derecha del pasillo 2, 5 cm por encima de la esquina
     // inferior izquierda del baño; abre hacia el baño
     { pared: 'p2-der', desde: PB1y - 89 - (Y2 - E), ancho: 89, tipo: 'puerta', abre: -1 },
+    // ventana doble de 127 cm en la pared izquierda del salón, 44 cm por encima de su esquina inferior
+    // izquierda (la pared va de abajo arriba)
+    { pared: 'sal-izq', desde: E + 44, ancho: 127, tipo: 'ventana' },
     // ventana doble de 127 cm en la pared izquierda del dormitorio principal, 111 cm por encima de su esquina
     // inferior izquierda (la pared va de abajo arriba desde el fondo del pasillo 2)
     { pared: 'dp-izq', desde: Y2 - E - (DPy1 - DPvent), ancho: 127, tipo: 'ventana' },
