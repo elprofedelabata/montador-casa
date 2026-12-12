@@ -167,6 +167,8 @@ const DORM_ZONA3 = { an: 122, fo: 118, bajada: 75 };
 const D3x1 = DZx1 + DORM_ZONA3.an; // cara derecha
 const D3y0 = DPy0 + DORM_ZONA3.bajada; // cara de arriba
 const D3y1 = D3y0 + DORM_ZONA3.fo; // cara de abajo
+const DPcol = { an: 9, fo: 12 }; // columna en la esquina superior izquierda del dormitorio principal
+const DPvent = 111; // la ventana de la pared izquierda empieza 111 cm por encima de la esquina inferior izquierda
 // Armarios empotrados alrededor de la zona de 122 (fondos deducidos del plano, pendientes de medir):
 // uno encima, hasta la pared de arriba del dormitorio, y otro a la derecha, hasta la línea de la
 // pared derecha de la cocina y el baño en suite.
@@ -280,6 +282,9 @@ export const CASA: Casa = {
     // puerta de 89 cm del baño 1, en la pared derecha del pasillo 2, 5 cm por encima de la esquina
     // inferior izquierda del baño; abre hacia el baño
     { pared: 'p2-der', desde: PB1y - 89 - (Y2 - E), ancho: 89, tipo: 'puerta', abre: -1 },
+    // ventana doble de 127 cm en la pared izquierda del dormitorio principal, 111 cm por encima de su esquina
+    // inferior izquierda (la pared va de abajo arriba desde el fondo del pasillo 2)
+    { pared: 'dp-izq', desde: Y2 - E - (DPy1 - DPvent), ancho: 127, tipo: 'ventana' },
     // armario empotrado encima de la zona de 122 del dormitorio (todo su ancho), hasta la pared de arriba
     { pared: 'dp-zona3-arriba', desde: -E, ancho: DORM_ZONA3.an, tipo: 'armario', abre: 1, fondo: ARM_ARRIBA_FONDO },
     // armario empotrado a la derecha de la zona de 122 (todo su alto), hasta la pared derecha exterior
@@ -301,6 +306,8 @@ export const CASA: Casa = {
     { x: H1x1 - COL, y: H1y0, an: COL, fo: COL },
     // saliente de 29 × 67 en la esquina superior derecha del salón
     { x: SLx1 - SLcol.an, y: SLy0, an: SLcol.an, fo: SLcol.fo },
+    // columna de 9 × 12 en la esquina superior izquierda del dormitorio principal
+    { x: DPx0, y: DPy0, an: DPcol.an, fo: DPcol.fo },
     // esquina maciza entre los dos armarios del dormitorio principal
     { x: D3x1, y: DPy0, an: BSx1 - D3x1, fo: D3y0 - DPy0 },
     // relleno macizo entre el dormitorio principal y el baño 1 (hueco sin medir, de unos 50 cm)
@@ -327,8 +334,8 @@ export const CASA: Casa = {
     {
       nombre: 'Dormitorio principal',
       poligono: [
-        [DPx0, DPy0], [DZx1, DPy0], [DZx1, D3y0], [D3x1, D3y0], [D3x1, D3y1], [DZx1, D3y1],
-        [DZx1, DZy1], [DPx1, DZy1], [DPx1, DPy1], [DPx0, DPy1],
+        [DPx0 + DPcol.an, DPy0], [DZx1, DPy0], [DZx1, D3y0], [D3x1, D3y0], [D3x1, D3y1], [DZx1, D3y1],
+        [DZx1, DZy1], [DPx1, DZy1], [DPx1, DPy1], [DPx0, DPy1], [DPx0, DPy0 + DPcol.fo], [DPx0 + DPcol.an, DPy0 + DPcol.fo],
       ],
       etiqueta: [(DPx0 + D3x1) / 2, (D3y0 + D3y1) / 2],
     },
