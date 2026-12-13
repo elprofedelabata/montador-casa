@@ -79,23 +79,6 @@
       ]
     },
     {
-      "id": "noc1ur7d",
-      "nombre": "Nevera",
-      "color": "#e8e8e8",
-      "piezas": [
-        {
-          "id": "cyfllkxy",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 60,
-          "fo": 65,
-          "al": 185
-        }
-      ]
-    },
-    {
       "id": "mw6r85ux",
       "nombre": "Mesita de noche",
       "color": "#d4a5a5",
@@ -217,5 +200,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157862804
+  "actualizado": 1797157876464
 }
