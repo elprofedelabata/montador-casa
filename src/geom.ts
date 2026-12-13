@@ -134,6 +134,8 @@ export interface Muro3D {
   z0: number;
   z1: number;
   color?: string;
+  /** muro bajo (antepecho): no llega al techo */
+  antepecho?: boolean;
 }
 
 export interface Puerta {
@@ -176,7 +178,7 @@ export interface Plano {
   armarios: Armario[];
   /** puertas y ventanas como huecos en 3D: planta del hueco y alturas de abajo y arriba */
   huecos3d: { poly: Poly; z0: number; z1: number }[];
-  estancias: { nombre: string; poly: Poly; etiqueta: V }[];
+  estancias: { nombre: string; poly: Poly; etiqueta: V; exterior: boolean }[];
   caja: { x0: number; y0: number; x1: number; y1: number };
   esquinas: V[];
   inicio: V;
@@ -220,14 +222,15 @@ export function procesarCasa(casa: Casa): Plano {
       const p1 = enPared(s1);
       return [suma(p0, f), suma(p1, f), resta(p1, f), resta(p0, f)];
     };
+    const bajo = p.alto !== undefined && p.alto < H;
     const m3 = (s0: number, s1: number, z0: number, z1: number) =>
-      pl.muros3d.push({ c: enPared((s0 + s1) / 2), largo: s1 - s0, grosor: t, ang, z0, z1 });
+      pl.muros3d.push({ c: enPared((s0 + s1) / 2), largo: s1 - s0, grosor: t, ang, z0, z1, antepecho: bajo || undefined });
     const macizo = (s0: number, s1: number) => {
       if (s1 - s0 < 0.1) return;
       const r = rect(s0, s1);
       pl.muros.push(r);
       pl.obstaculos.push(r);
-      m3(s0, s1, 0, H);
+      m3(s0, s1, 0, bajo ? p.alto! : H);
     };
 
     let s = -e0;
@@ -321,7 +324,12 @@ export function procesarCasa(casa: Casa): Plano {
   ].flat();
   pl.estancias = casa.estancias.map((e) => {
     const poly = e.poligono.map((q) => v(...q));
-    return { nombre: e.nombre, poly, etiqueta: e.etiqueta ? v(...e.etiqueta) : centroide(poly) };
+    return {
+      nombre: e.nombre,
+      poly,
+      etiqueta: e.etiqueta ? v(...e.etiqueta) : centroide(poly),
+      exterior: !!e.exterior,
+    };
   });
   pl.inicio = casa.inicioPaseo
     ? v(...casa.inicioPaseo)

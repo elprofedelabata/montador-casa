@@ -137,10 +137,11 @@ function esquinas(anillo: Pair[]): Pair[] {
  */
 export function objetoCasa(pl: Plano): THREE.Group {
   const g = new THREE.Group();
-  const paredes = pl.muros3d.filter((w) => !w.color);
+  // las líneas unidas son solo para las paredes que llegan al techo; los antepechos llevan las suyas
+  const paredes = pl.muros3d.filter((w) => !w.color && !w.antepecho);
   for (const w of pl.muros3d) {
     if (w.color) continue; // armarios empotrados: se dibujan aparte, como armarios
-    const b = new THREE.Mesh(cajaG, material('#fbfaf6'));
+    const b = w.antepecho ? bloque(false, '#fbfaf6') : new THREE.Mesh(cajaG, material('#fbfaf6'));
     b.scale.set(w.largo, w.z1 - w.z0, w.grosor);
     b.position.set(w.c.x, (w.z0 + w.z1) / 2, w.c.y);
     b.rotation.y = -w.ang;
@@ -164,11 +165,12 @@ export function objetoCasa(pl: Plano): THREE.Group {
   g.add(objetoVentanas(pl, 'boceto'));
 
   const suelo = new THREE.MeshLambertMaterial({ color: '#e7e0d2' });
+  const sueloFuera = new THREE.MeshLambertMaterial({ color: '#d9d3c7' });
   for (const e of pl.estancias) {
     const forma = new THREE.Shape(e.poly.map((q) => new THREE.Vector2(q.x, -q.y)));
     const geoS = new THREE.ShapeGeometry(forma);
     geoS.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geoS, suelo);
+    const mesh = new THREE.Mesh(geoS, e.exterior ? sueloFuera : suelo);
     mesh.position.y = 0.2;
     g.add(mesh);
   }

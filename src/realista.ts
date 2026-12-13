@@ -96,6 +96,44 @@ function texturaTarima(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
   return tex;
 }
 
+/** Baldosa de exterior: piezas de 30 × 30 cm en gris piedra cálido, cada una con su matiz */
+function texturaBaldosa(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
+  const N = 512;
+  const piezas = 4; // por lado: la textura cubre 120 × 120 cm
+  const lado = N / piezas;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const g = cv.getContext('2d')!;
+  let semilla = 4242;
+  const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  for (let j = 0; j < piezas; j++)
+    for (let i = 0; i < piezas; i++) {
+      g.fillStyle = `hsl(${30 + azar() * 8}, ${9 + azar() * 6}%, ${64 + azar() * 6}%)`;
+      g.fillRect(i * lado, j * lado, lado, lado);
+      for (let k = 0; k < 500; k++) {
+        g.fillStyle = `rgba(${azar() < 0.5 ? '255,255,255' : '70,60,50'},${azar() * 0.08})`;
+        g.fillRect(i * lado + azar() * lado, j * lado + azar() * lado, 2, 2);
+      }
+    }
+  // juntas
+  g.strokeStyle = 'rgba(90,82,72,0.55)';
+  g.lineWidth = 3;
+  for (let k = 0; k <= piezas; k++) {
+    g.beginPath();
+    g.moveTo(k * lado, 0);
+    g.lineTo(k * lado, N);
+    g.moveTo(0, k * lado);
+    g.lineTo(N, k * lado);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1 / 120, 1 / 120);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
 /** Casa en estilo realista. El techo va en un grupo aparte (`techo`) para mostrarlo solo al pasear. */
 export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
   const g = new THREE.Group();
@@ -132,8 +170,9 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
     console.warn('No se pudo calcular el remate de los muros', err);
   }
 
-  // suelo de tarima en todas las estancias
+  // suelo de tarima en las estancias; baldosa de exterior en la terraza
   const suelo = new THREE.MeshStandardMaterial({ map: texturaTarima(renderer), roughness: 0.55, metalness: 0 });
+  const sueloFuera = new THREE.MeshStandardMaterial({ map: texturaBaldosa(renderer), roughness: 0.85, metalness: 0 });
   // al techo apenas le llega luz desde abajo: algo de luz propia para que se vea blanco
   const techoMat = new THREE.MeshStandardMaterial({
     color: '#fbfbf9',
@@ -146,10 +185,11 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
     const forma = new THREE.Shape(e.poly.map((q) => new THREE.Vector2(q.x, -q.y)));
     const geo = new THREE.ShapeGeometry(forma);
     geo.rotateX(-Math.PI / 2);
-    const s = new THREE.Mesh(geo, suelo);
+    const s = new THREE.Mesh(geo, e.exterior ? sueloFuera : suelo);
     s.position.y = 0.2;
     s.receiveShadow = true;
     g.add(s);
+    if (e.exterior) continue; // al aire libre: sin techo
     const t = new THREE.Mesh(geo, techoMat); // por las dos caras: se ve desde abajo
     t.position.y = H;
     techo.add(t);
@@ -157,7 +197,8 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
 
   // rodapié blanco de 7 cm en la cara de las paredes que da a una estancia
   try {
-    const base = unir(pl.muros3d.filter((w) => !w.color && w.z0 <= 0.01).map(plantaMuro));
+    const base = unir(pl.muros3d.filter((w) => !w.color && !w.antepecho && w.z0 <= 0.01).map(plantaMuro));
+    const interiores = pl.estancias.filter((e) => !e.exterior); // fuera no hay rodapié
     for (const poly of base)
       for (const anillo of poly)
         for (let i = 0; i + 1 < anillo.length; i++) {
@@ -171,7 +212,7 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
           const my = (ay + by) / 2;
           for (const lado of [1, -1]) {
             const q = v(mx - uy * lado * 3, my + ux * lado * 3);
-            if (!pl.estancias.some((e) => puntoEnPoly(q, e.poly))) continue;
+            if (!interiores.some((e) => puntoEnPoly(q, e.poly))) continue;
             const r = new THREE.Mesh(cajaG, blanco);
             r.scale.set(largo, 7, 1.2);
             r.position.set(mx - uy * lado * 0.6, 3.5, my + ux * lado * 0.6);
