@@ -205,6 +205,23 @@
           "al": 75
         }
       ]
+    },
+    {
+      "id": "rc5z6vtq",
+      "nombre": "Mueble nuevo",
+      "color": "#a8c49a",
+      "piezas": [
+        {
+          "id": "sckgkppp",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -242,7 +259,14 @@
       "x": 144.1,
       "y": -55,
       "rot": 0
+    },
+    {
+      "id": "epykfj0c",
+      "mueble": "oh5w556c",
+      "x": -154.4,
+      "y": -125,
+      "rot": 0
     }
   ],
-  "actualizado": 1797158274508
+  "actualizado": 1797158318390
 }
