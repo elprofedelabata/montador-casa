@@ -3,7 +3,7 @@
   "muebles": [
     {
       "id": "2za7gviq",
-      "nombre": "Cama ",
+      "nombre": "Cama principal",
       "color": "#c9b48f",
       "piezas": [
         {
@@ -432,5 +432,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157818967
+  "actualizado": 1797157825126
 }
