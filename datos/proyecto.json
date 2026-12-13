@@ -188,6 +188,23 @@
           "al": 71
         }
       ]
+    },
+    {
+      "id": "oh5w556c",
+      "nombre": "Armario despacho",
+      "color": "#8fa8c8",
+      "piezas": [
+        {
+          "id": "jga9p8bl",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -227,5 +244,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158237233
+  "actualizado": 1797158248491
 }
