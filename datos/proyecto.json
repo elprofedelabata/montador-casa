@@ -151,23 +151,6 @@
           "al": 20
         }
       ]
-    },
-    {
-      "id": "wl9a1h07",
-      "nombre": "Mueble nuevo",
-      "color": "#9cc5c0",
-      "piezas": [
-        {
-          "id": "07yltchf",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 100,
-          "fo": 50,
-          "al": 75
-        }
-      ]
     }
   ],
   "colocados": [
@@ -200,5 +183,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157876464
+  "actualizado": 1797157881493
 }
