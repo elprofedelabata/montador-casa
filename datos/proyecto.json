@@ -79,43 +79,6 @@
       ]
     },
     {
-      "id": "2rtwstmo",
-      "nombre": "Escritorio",
-      "color": "#a8c49a",
-      "piezas": [
-        {
-          "id": "ksqxlgnu",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 72,
-          "an": 120,
-          "fo": 60,
-          "al": 3
-        },
-        {
-          "id": "uxm0whwr",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 3,
-          "fo": 60,
-          "al": 72
-        },
-        {
-          "id": "euw0pe2i",
-          "tipo": "caja",
-          "x": 117,
-          "y": 0,
-          "z": 0,
-          "an": 3,
-          "fo": 60,
-          "al": 72
-        }
-      ]
-    },
-    {
       "id": "noc1ur7d",
       "nombre": "Nevera",
       "color": "#e8e8e8",
@@ -254,5 +217,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157855733
+  "actualizado": 1797157862804
 }
