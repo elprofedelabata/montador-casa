@@ -87,7 +87,7 @@
           "id": "nyyqc2cn",
           "tipo": "cilindro",
           "x": 0,
-          "y": 0,
+          "y": 19,
           "z": 0,
           "an": 5,
           "fo": 5,
@@ -449,5 +449,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157556677
+  "actualizado": 1797157567228
 }
