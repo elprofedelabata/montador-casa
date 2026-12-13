@@ -79,43 +79,6 @@
       ]
     },
     {
-      "id": "wlk4yysx",
-      "nombre": "Mesa redonda",
-      "color": "#e0c78a",
-      "piezas": [
-        {
-          "id": "wl4fl7dk",
-          "tipo": "cilindro",
-          "x": 0,
-          "y": 0,
-          "z": 72,
-          "an": 90,
-          "fo": 90,
-          "al": 3
-        },
-        {
-          "id": "whkk1arm",
-          "tipo": "cilindro",
-          "x": 40,
-          "y": 40,
-          "z": 3,
-          "an": 10,
-          "fo": 10,
-          "al": 69
-        },
-        {
-          "id": "066w32vv",
-          "tipo": "cilindro",
-          "x": 25,
-          "y": 25,
-          "z": 0,
-          "an": 40,
-          "fo": 40,
-          "al": 3
-        }
-      ]
-    },
-    {
       "id": "gzqxkc8i",
       "nombre": "Armario",
       "color": "#d8d2c4",
@@ -308,5 +271,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157841204
+  "actualizado": 1797157845187
 }
