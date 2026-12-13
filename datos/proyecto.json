@@ -79,23 +79,6 @@
       ]
     },
     {
-      "id": "gzqxkc8i",
-      "nombre": "Armario",
-      "color": "#d8d2c4",
-      "piezas": [
-        {
-          "id": "7awfunuz",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 120,
-          "fo": 60,
-          "al": 220
-        }
-      ]
-    },
-    {
       "id": "2rtwstmo",
       "nombre": "Escritorio",
       "color": "#a8c49a",
@@ -271,5 +254,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157845187
+  "actualizado": 1797157855733
 }
