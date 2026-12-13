@@ -155,7 +155,7 @@
     {
       "id": "y25ytd2y",
       "nombre": "Escritorio",
-      "color": "#8fa8c8",
+      "color": "#1b1c1d",
       "piezas": [
         {
           "id": "5geyn0eq",
@@ -220,5 +220,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797158216603
+  "actualizado": 1797158224549
 }
