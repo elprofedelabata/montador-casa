@@ -171,19 +171,23 @@ const DORM_ZONA3 = { an: 122, fo: 118, bajada: 75 };
 const D3x1 = DZx1 + DORM_ZONA3.an; // cara derecha
 const D3y0 = DPy0 + DORM_ZONA3.bajada; // cara de arriba
 const D3y1 = D3y0 + DORM_ZONA3.fo; // cara de abajo
+const DPcol = { an: 9, fo: 12 }; // columna en la esquina superior izquierda del dormitorio principal
+const DPvent = 111; // la ventana de la pared izquierda empieza 111 cm por encima de la esquina inferior izquierda
 // ---- Terraza ----  trapecio delante de la puerta doble del salón. Abajo, el muro de arriba del salón;
-// a la derecha, la pared izquierda del dormitorio principal (213 cm); a la izquierda, un lado de 95 cm
-// a 65 cm a la izquierda de la puerta doble; arriba, el borde inclinado que une los dos.
-// Los lados libres (izquierdo e inclinado) llevan un antepecho de obra de 100 cm por fuera.
-const TERRAZA = { izq: 95, der: 213, separacion: 65 };
+// a la izquierda, un lado de 95 cm que sigue recta la pared del entrante del salón (la que queda cerca
+// de la puerta); a la derecha, la pared izquierda del dormitorio principal, hasta el punto medio entre
+// lo alto de su ventana y su esquina superior izquierda; arriba, el borde inclinado que une los dos.
+// Los lados libres llevan un antepecho de obra de 100 cm.
+const TERRAZA = { izq: 95 };
 const ANTEPECHO = { grosor: 10, alto: 100 };
 const TRy1 = Y2 - G; // suelo de la terraza: al otro lado del muro de arriba del salón
+const TRx0 = SLmx; // lado izquierdo, en línea con la cara de la pared del entrante del salón
 const TRx1 = X1 - G; // lado derecho: cara exterior de la pared izquierda del dormitorio
-const TRx0 = SLmx + 52 - TERRAZA.separacion; // lado izquierdo: 65 cm a la izquierda de la puerta doble (que empieza en SLmx + 52)
+const TRyDer = (DPy1 - DPvent - 127 + DPy0) / 2; // entre lo alto de la ventana del dormitorio y su esquina superior
 const TRa: P = [TRx0, TRy1 - TERRAZA.izq]; // esquina de arriba a la izquierda
-const TRb: P = [TRx1, TRy1 - TERRAZA.der]; // esquina de arriba a la derecha
+const TRb: P = [TRx1, TRyDer]; // esquina de arriba a la derecha
 const TRant = (() => {
-  // ejes del antepecho: desplazados medio grosor hacia fuera de los lados libres
+  // antepecho del borde inclinado: su eje va medio grosor por fuera de la terraza
   const AE = ANTEPECHO.grosor / 2;
   const dx = TRb[0] - TRa[0];
   const dy = TRb[1] - TRa[1];
@@ -194,10 +198,9 @@ const TRant = (() => {
     const t = (x - (TRa[0] + nx * AE)) / dx;
     return [x, TRa[1] + ny * AE + dy * t];
   };
-  return { esquina: enBorde(TRx0 - AE), contraDormitorio: enBorde(X1 - E), xIzq: TRx0 - AE };
+  // el lado izquierdo es la prolongación de la pared del entrante del salón (mismo eje y grosor)
+  return { xIzq: SLmx - E, esquina: enBorde(SLmx - E), contraDormitorio: enBorde(X1 - E) };
 })();
-const DPcol = { an: 9, fo: 12 }; // columna en la esquina superior izquierda del dormitorio principal
-const DPvent = 111; // la ventana de la pared izquierda empieza 111 cm por encima de la esquina inferior izquierda
 // Armarios empotrados alrededor de la zona de 122 (fondos deducidos del plano, pendientes de medir):
 // uno encima, hasta la pared de arriba del dormitorio, y otro a la derecha, hasta la línea de la
 // pared derecha de la cocina y el baño en suite.
@@ -266,7 +269,7 @@ export const CASA: Casa = {
     { id: 'bs-der', de: [BSx1 + E, D3y1 + E], a: [BSx1 + E, BSy1 + E], grosor: G }, // de arriba abajo
     { id: 'bs-abajo', de: [BSx1 + E, BSy1 + E], a: [DZx1 + E, BSy1 + E], grosor: G }, // de derecha a izquierda
     // terraza: antepecho del lado izquierdo y del borde inclinado
-    { id: 'ter-izq', de: [TRant.xIzq, Y2 - E], a: TRant.esquina, grosor: ANTEPECHO.grosor, alto: ANTEPECHO.alto },
+    { id: 'ter-izq', de: [TRant.xIzq, Y2 - E], a: TRant.esquina, grosor: G, alto: ANTEPECHO.alto },
     { id: 'ter-borde', de: TRant.esquina, a: TRant.contraDormitorio, grosor: ANTEPECHO.grosor, alto: ANTEPECHO.alto },
     // salón (la de abajo es h2-arriba y la derecha pas-izq)
     { id: 'sal-arriba', de: [SLmx - E, SLy0 - E], a: [X1 - E, SLy0 - E], grosor: G }, // de izquierda a derecha
