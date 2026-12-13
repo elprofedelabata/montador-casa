@@ -222,6 +222,23 @@
           "al": 75
         }
       ]
+    },
+    {
+      "id": "3fx2fitf",
+      "nombre": "Mueble nuevo",
+      "color": "#e0c78a",
+      "piezas": [
+        {
+          "id": "szyfg746",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -268,5 +285,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158358122
+  "actualizado": 1797158380870
 }
