@@ -209,7 +209,7 @@
     {
       "id": "3fx2fitf",
       "nombre": "Miniestantería despacho",
-      "color": "#e0c78a",
+      "color": "#746e5d",
       "piezas": [
         {
           "id": "szyfg746",
@@ -268,5 +268,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158413159
+  "actualizado": 1797158418744
 }
