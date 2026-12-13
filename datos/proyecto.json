@@ -2,53 +2,6 @@
   "version": 1,
   "muebles": [
     {
-      "id": "f5t1trvu",
-      "nombre": "Sofá",
-      "color": "#8fa8c8",
-      "piezas": [
-        {
-          "id": "8xtdw5af",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 210,
-          "fo": 90,
-          "al": 42
-        },
-        {
-          "id": "kx5wrwtt",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 42,
-          "an": 210,
-          "fo": 20,
-          "al": 40
-        },
-        {
-          "id": "reqm6wys",
-          "tipo": "caja",
-          "x": 0,
-          "y": 20,
-          "z": 42,
-          "an": 18,
-          "fo": 70,
-          "al": 22
-        },
-        {
-          "id": "f3cxl7wu",
-          "tipo": "caja",
-          "x": 192,
-          "y": 20,
-          "z": 42,
-          "an": 18,
-          "fo": 70,
-          "al": 22
-        }
-      ]
-    },
-    {
       "id": "2za7gviq",
       "nombre": "Cama 150",
       "color": "#c9b48f",
@@ -479,5 +432,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157662611
+  "actualizado": 1797157809570
 }
