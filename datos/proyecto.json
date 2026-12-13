@@ -207,23 +207,6 @@
       ]
     },
     {
-      "id": "rc5z6vtq",
-      "nombre": "Mueble nuevo",
-      "color": "#a8c49a",
-      "piezas": [
-        {
-          "id": "sckgkppp",
-          "tipo": "caja",
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "an": 100,
-          "fo": 50,
-          "al": 75
-        }
-      ]
-    },
-    {
       "id": "3fx2fitf",
       "nombre": "Mueble nuevo",
       "color": "#e0c78a",
@@ -285,5 +268,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158380870
+  "actualizado": 1797158389079
 }
