@@ -151,6 +151,23 @@
           "al": 20
         }
       ]
+    },
+    {
+      "id": "y25ytd2y",
+      "nombre": "Escritorio",
+      "color": "#8fa8c8",
+      "piezas": [
+        {
+          "id": "5geyn0eq",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -183,5 +200,5 @@
       "rot": 180
     }
   ],
-  "actualizado": 1797157881493
+  "actualizado": 1797158134546
 }
