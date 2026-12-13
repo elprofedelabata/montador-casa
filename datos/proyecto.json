@@ -208,7 +208,7 @@
     },
     {
       "id": "3fx2fitf",
-      "nombre": "Mueble nuevo",
+      "nombre": "Miniestantería despacho",
       "color": "#e0c78a",
       "piezas": [
         {
@@ -268,5 +268,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158389079
+  "actualizado": 1797158398425
 }
