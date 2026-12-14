@@ -222,6 +222,23 @@
           "al": 110
         }
       ]
+    },
+    {
+      "id": "l9jycdh3",
+      "nombre": "Mueble nuevo",
+      "color": "#a8c49a",
+      "piezas": [
+        {
+          "id": "ilfnexyw",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -282,5 +299,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797158441153
+  "actualizado": 1797273387623
 }
