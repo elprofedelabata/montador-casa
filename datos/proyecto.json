@@ -226,7 +226,7 @@
     {
       "id": "l9jycdh3",
       "nombre": "Mueble nuevo",
-      "color": "#a8c49a",
+      "color": "#837c54",
       "piezas": [
         {
           "id": "ilfnexyw",
@@ -299,5 +299,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797273403784
+  "actualizado": 1797273413950
 }
