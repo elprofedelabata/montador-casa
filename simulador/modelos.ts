@@ -372,10 +372,10 @@ function armarioPax(): THREE.Group {
   return g;
 }
 
-// ---------- Armario esquinero PAX / GULLABERG 161/111 × 236, blanco (IKEA) ----------
+// ---------- Armario esquinero PAX / GULLABERG 161/111 × 201, blanco (IKEA) ----------
 
-/** Puerta GULLABERG 50 × 229: bastidor de ~6,5 cm con moldura interior y panel machihembrado */
-const GULLABERG = { ancho: 49.6, alto: 229, grueso: 1.6, borde: 6.5, ranuras: 8 };
+/** Puerta GULLABERG 50 × 195 (la de las estructuras de 201): bastidor de ~6,5 cm con moldura y panel machihembrado */
+const GULLABERG = { ancho: 49.6, alto: 195, grueso: 1.6, borde: 6.5, ranuras: 8 };
 
 /** Una puerta GULLABERG con la cara delantera hacia +z y la trasera en z = 0, centrada en x e y */
 function puertaGullaberg(): THREE.Group {
@@ -402,15 +402,15 @@ function puertaGullaberg(): THREE.Group {
 }
 
 /**
- * Según la ficha y las fotos de IKEA: armario esquinero en L de 161 y 111 cm de lado y 236 de alto,
- * blanco, con tres puertas GULLABERG (dos en el lado largo y una en el corto). Los pomos y tiradores
+ * Según la ficha y las fotos de IKEA: armario esquinero en L de 161 y 111 cm de lado, en la versión
+ * baja de 201 cm de alto (estructuras PAX de 201 y puertas de 195), blanco, con tres puertas GULLABERG (dos en el lado largo y una en el corto). Los pomos y tiradores
  * se venden aparte, así que no lleva. Fondo de estructura PAX de 58 cm + puertas.
  * Lado largo contra la pared del fondo (z negativo) y lado corto contra la de la derecha (x positivo),
  * como en la foto; con `espejo`, el lado corto va contra la de la izquierda (se monta de las dos formas).
  * Supuestos: tableros de 1,8 cm, zócalo de 5 cm; dentro, barra y estante en el lado largo y estantes
  * en el corto, como en la foto.
  */
-const ESQ = { largo: 161, corto: 111, fondo: 60, alto: 236 };
+const ESQ = { largo: 161, corto: 111, fondo: 60, alto: 201 };
 function armarioEsquineroPax(espejo: boolean): THREE.Group {
   const M = materiales();
   const g = new THREE.Group();
@@ -449,10 +449,10 @@ function armarioEsquineroPax(espejo: boolean): THREE.Group {
   caja(frenteCorto + 1, frenteCorto + 1 + T, 0, ZOC, frenteLargo - 1, zF - T, E);
 
   // interior: barra con estante encima en el lado largo; estantes en el corto
-  caja(xI + T, frenteCorto, 200, 200 + T, zA + 1, frenteLargo - 2, I);
-  const barra = pieza(g, new THREE.CylinderGeometry(1.2, 1.2, frenteCorto - xI - T, 16), M.metal, (sx * (xI + T + frenteCorto)) / 2, 192, (zA + frenteLargo) / 2);
+  caja(xI + T, frenteCorto, 168, 168 + T, zA + 1, frenteLargo - 2, I);
+  const barra = pieza(g, new THREE.CylinderGeometry(1.2, 1.2, frenteCorto - xI - T, 16), M.metal, (sx * (xI + T + frenteCorto)) / 2, 160, (zA + frenteLargo) / 2);
   barra.rotation.z = Math.PI / 2;
-  for (const y of [45, 95, 143, 197]) caja(frenteCorto + 2, xD - T, y, y + T, frenteLargo, zF - T, I);
+  for (const y of [40, 82, 124, 166]) caja(frenteCorto + 2, xD - T, y, y + T, frenteLargo, zF - T, I);
 
   // puertas: dos en el lado largo (mirando a +z) y una en el corto (mirando a −x)
   const yP = ZOC + 0.2 + GULLABERG.alto / 2;
@@ -494,8 +494,8 @@ export const MODELOS: Modelo[] = [
   ...[false, true].map(
     (espejo): Modelo => ({
       id: espejo ? 'modelo:ikea-pax-gullaberg-esquina-izq' : 'modelo:ikea-pax-gullaberg-esquina',
-      nombre: `Armario esquinero PAX/GULLABERG 161/111 (esquina ${espejo ? 'izquierda' : 'derecha'})`,
-      fuente: 'IKEA · PAX / GULLABERG armario esquinero, blanco/blanco, 161/111x236 (s39600020)',
+      nombre: `Armario esquinero PAX/GULLABERG 161/111×201 (esquina ${espejo ? 'izquierda' : 'derecha'})`,
+      fuente: 'IKEA · PAX / GULLABERG armario esquinero, blanco/blanco, 161/111x201 (s59600019)',
       ancho: ESQ.largo,
       fondo: ESQ.corto,
       alto: ESQ.alto,
