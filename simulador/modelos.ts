@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import type { Mueble } from '../src/store';
+import type { Mueble, Pieza } from '../src/store';
 
 /**
  * Modelos detallados de muebles reales, para el simulador. Cada uno se construye con sus medidas y
@@ -27,6 +27,11 @@ export interface Modelo {
   color: string;
   /** admite colchón y ropa de cama */
   vestible?: boolean;
+  /**
+   * Huella para choques e imán cuando no es una sola caja (p. ej. un armario en L). Piezas en cm con
+   * x/y desde la esquina de la huella (x = ancho, y = fondo hacia el frente) y z = altura.
+   */
+  piezas?: Omit<Pieza, 'id' | 'tipo'>[];
   crear(op: OpcionesModelo): THREE.Group;
 }
 
@@ -137,6 +142,59 @@ function texturaRobleBlanco(semilla: number): THREE.CanvasTexture {
   return t;
 }
 
+/**
+ * Panel de la puerta GULLABERG: machihembrado vertical (ranuras en V cada ~4,5 cm).
+ * Como las ranuras solo cambian a lo ancho, basta una tira de 1024 × 4 px: mapa de normales (para
+ * que la luz marque las ranuras, también en Blender) y mapa de color con la ranura algo más oscura.
+ * `borde` es el ancho del bastidor (cm) y `ancho` el de la puerta: las ranuras caen dentro del panel.
+ */
+function texturasRanuras(ancho: number, borde: number, ranuras: number) {
+  const W = 1024;
+  const H = 4;
+  const cmPx = ancho / W;
+  const paso = (ancho - 2 * borde) / ranuras;
+  const centros = Array.from({ length: ranuras - 1 }, (_, k) => borde + paso * (k + 1));
+  const medio = 0.28; // semiancho de la ranura (cm)
+  const pendiente = 0.65; // profundidad / semiancho: unos 33° de inclinación
+  const normal = document.createElement('canvas');
+  const color = document.createElement('canvas');
+  normal.width = color.width = W;
+  normal.height = color.height = H;
+  const gn = normal.getContext('2d')!;
+  const gc = color.getContext('2d')!;
+  const dn = gn.createImageData(W, H);
+  const dc = gc.createImageData(W, H);
+  for (let i = 0; i < W; i++) {
+    const x = (i + 0.5) * cmPx;
+    let nx = 0;
+    let osc = 0;
+    for (const c of centros) {
+      const d = x - c;
+      if (Math.abs(d) < medio) {
+        nx = -Math.sign(d) * pendiente;
+        osc = 1 - Math.abs(d) / medio;
+      }
+    }
+    const l = Math.hypot(nx, 1);
+    for (let j = 0; j < H; j++) {
+      const k = (j * W + i) * 4;
+      dn.data[k] = Math.round(((nx / l) * 0.5 + 0.5) * 255);
+      dn.data[k + 1] = 128;
+      dn.data[k + 2] = Math.round(((1 / l) * 0.5 + 0.5) * 255);
+      dn.data[k + 3] = 255;
+      const v = Math.round(255 - osc * 34);
+      dc.data[k] = dc.data[k + 1] = dc.data[k + 2] = v;
+      dc.data[k + 3] = 255;
+    }
+  }
+  gn.putImageData(dn, 0, 0);
+  gc.putImageData(dc, 0, 0);
+  const tn = new THREE.CanvasTexture(normal);
+  const tc = new THREE.CanvasTexture(color);
+  tc.colorSpace = THREE.SRGBColorSpace;
+  return { normal: tn, color: tc };
+}
+
 let mats: Record<string, THREE.Material> | null = null;
 function materiales() {
   if (mats) return mats;
@@ -172,6 +230,17 @@ function materiales() {
   mats.paxInterior = lamina(5, '#ece4d6'); // dentro llega menos luz; un poco más apagado
   mats.paxTrasera = new THREE.MeshStandardMaterial({ color: '#cdb996', roughness: 0.85 });
   mats.metal = new THREE.MeshStandardMaterial({ color: '#c9c9c6', metalness: 0.9, roughness: 0.35 });
+  // PAX/GULLABERG blanco: estructura con lámina blanca y puertas lacadas en blanco roto satinado
+  mats.blancoEstructura = new THREE.MeshStandardMaterial({ color: '#f3f3f0', roughness: 0.5 });
+  mats.blancoInterior = new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 });
+  mats.lacaBlanca = new THREE.MeshStandardMaterial({ color: '#f1f0eb', roughness: 0.4 });
+  const r = texturasRanuras(GULLABERG.ancho, GULLABERG.borde, GULLABERG.ranuras);
+  mats.lacaRanurada = new THREE.MeshStandardMaterial({
+    color: '#f1f0eb',
+    map: r.color,
+    normalMap: r.normal,
+    roughness: 0.4,
+  });
   return mats;
 }
 
@@ -303,6 +372,103 @@ function armarioPax(): THREE.Group {
   return g;
 }
 
+// ---------- Armario esquinero PAX / GULLABERG 161/111 × 236, blanco (IKEA) ----------
+
+/** Puerta GULLABERG 50 × 229: bastidor de ~6,5 cm con moldura interior y panel machihembrado */
+const GULLABERG = { ancho: 49.6, alto: 229, grueso: 1.6, borde: 6.5, ranuras: 8 };
+
+/** Una puerta GULLABERG con la cara delantera hacia +z y la trasera en z = 0, centrada en x e y */
+function puertaGullaberg(): THREE.Group {
+  const M = materiales();
+  const { ancho: an, alto: al, grueso, borde: B } = GULLABERG;
+  const g = new THREE.Group();
+  // tablero: solo la cara delantera lleva las ranuras (grupos de BoxGeometry: +x −x +y −y +z −z)
+  const liso = M.lacaBlanca;
+  pieza(g, new THREE.BoxGeometry(an, al, grueso), [liso, liso, liso, liso, M.lacaRanurada, liso] as unknown as THREE.Material, 0, 0, grueso / 2);
+  // bastidor en relieve: largueros a los lados y travesaños arriba y abajo
+  const RELIEVE = 0.5;
+  const z = grueso + RELIEVE / 2;
+  for (const x of [-(an - B) / 2, (an - B) / 2]) pieza(g, new THREE.BoxGeometry(B, al, RELIEVE), liso, x, 0, z);
+  for (const y of [-(al - B) / 2, (al - B) / 2]) pieza(g, new THREE.BoxGeometry(an - 2 * B, B, RELIEVE), liso, 0, y, z);
+  // moldura: un escalón fino por dentro del bastidor
+  const M_AN = 0.9;
+  const M_GR = 0.25;
+  const zi = grueso + M_GR / 2;
+  const inAn = an - 2 * B;
+  const inAl = al - 2 * B;
+  for (const x of [-(inAn - M_AN) / 2, (inAn - M_AN) / 2]) pieza(g, new THREE.BoxGeometry(M_AN, inAl, M_GR), liso, x, 0, zi);
+  for (const y of [-(inAl - M_AN) / 2, (inAl - M_AN) / 2]) pieza(g, new THREE.BoxGeometry(inAn - 2 * M_AN, M_AN, M_GR), liso, 0, y, zi);
+  return g;
+}
+
+/**
+ * Según la ficha y las fotos de IKEA: armario esquinero en L de 161 y 111 cm de lado y 236 de alto,
+ * blanco, con tres puertas GULLABERG (dos en el lado largo y una en el corto). Los pomos y tiradores
+ * se venden aparte, así que no lleva. Fondo de estructura PAX de 58 cm + puertas.
+ * Lado largo contra la pared del fondo (z negativo) y lado corto contra la de la derecha (x positivo),
+ * como en la foto; con `espejo`, el lado corto va contra la de la izquierda (se monta de las dos formas).
+ * Supuestos: tableros de 1,8 cm, zócalo de 5 cm; dentro, barra y estante en el lado largo y estantes
+ * en el corto, como en la foto.
+ */
+const ESQ = { largo: 161, corto: 111, fondo: 60, alto: 236 };
+function armarioEsquineroPax(espejo: boolean): THREE.Group {
+  const M = materiales();
+  const g = new THREE.Group();
+  const sx = espejo ? -1 : 1; // simetría respecto al plano x = 0
+  const T = 1.8;
+  const AL = ESQ.alto;
+  const ZOC = 5;
+  const xI = -ESQ.largo / 2; // extremo izquierdo
+  const xD = ESQ.largo / 2; // costado contra la pared derecha
+  const zA = -ESQ.corto / 2; // trasera contra la pared del fondo
+  const zF = ESQ.corto / 2; // extremo del lado corto
+  const FE = 58; // fondo de la estructura
+  const frenteLargo = zA + FE; // frente de la estructura del lado largo (z)
+  const frenteCorto = xD - FE; // frente de la estructura del lado corto (x)
+  const caja = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, mat: THREE.Material) =>
+    pieza(g, new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (sx * (x0 + x1)) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  const E = M.blancoEstructura;
+  const I = M.blancoInterior;
+
+  // costados: extremo izquierdo, costado contra la pared derecha y extremo del lado corto
+  caja(xI, xI + T, 0, AL, zA, frenteLargo, E);
+  caja(xD - T, xD, 0, AL, zA, zF, E);
+  caja(frenteCorto, xD - T, 0, AL, zF - T, zF, E);
+  // traseras (contra las paredes)
+  caja(xI + T, xD - T, ZOC, AL - T, zA, zA + 0.4, I);
+  // techo y base en L
+  for (const [y0, y1, mat] of [
+    [AL - T, AL, E],
+    [ZOC, ZOC + T, I],
+  ] as const) {
+    caja(xI + T, xD - T, y0, y1, zA, frenteLargo, mat);
+    caja(frenteCorto, xD - T, y0, y1, frenteLargo, zF - T, mat);
+  }
+  // zócalos delanteros, algo metidos
+  caja(xI + T, frenteCorto + T, 0, ZOC, frenteLargo - T - 1, frenteLargo - 1, E);
+  caja(frenteCorto + 1, frenteCorto + 1 + T, 0, ZOC, frenteLargo - 1, zF - T, E);
+
+  // interior: barra con estante encima en el lado largo; estantes en el corto
+  caja(xI + T, frenteCorto, 200, 200 + T, zA + 1, frenteLargo - 2, I);
+  const barra = pieza(g, new THREE.CylinderGeometry(1.2, 1.2, frenteCorto - xI - T, 16), M.metal, (sx * (xI + T + frenteCorto)) / 2, 192, (zA + frenteLargo) / 2);
+  barra.rotation.z = Math.PI / 2;
+  for (const y of [45, 95, 143, 197]) caja(frenteCorto + 2, xD - T, y, y + T, frenteLargo, zF - T, I);
+
+  // puertas: dos en el lado largo (mirando a +z) y una en el corto (mirando a −x)
+  const yP = ZOC + 0.2 + GULLABERG.alto / 2;
+  const holgura = 0.6;
+  for (let i = 0; i < 2; i++) {
+    const p = puertaGullaberg();
+    p.position.set(sx * (xI + holgura + GULLABERG.ancho / 2 + i * (GULLABERG.ancho + 0.4)), yP, frenteLargo + 0.1);
+    g.add(p);
+  }
+  const pc = puertaGullaberg();
+  pc.rotation.y = (-sx * Math.PI) / 2; // su frente (+z) pasa a mirar hacia el hueco de la esquina
+  pc.position.set(sx * (frenteCorto - 0.1), yP, frenteLargo + 2 + holgura + GULLABERG.ancho / 2);
+  g.add(pc);
+  return g;
+}
+
 export const MODELOS: Modelo[] = [
   {
     id: 'modelo:kenay-lys-150',
@@ -325,6 +491,30 @@ export const MODELOS: Modelo[] = [
     color: '#dcc7a0',
     crear: armarioPax,
   },
+  ...[false, true].map(
+    (espejo): Modelo => ({
+      id: espejo ? 'modelo:ikea-pax-gullaberg-esquina-izq' : 'modelo:ikea-pax-gullaberg-esquina',
+      nombre: `Armario esquinero PAX/GULLABERG 161/111 (esquina ${espejo ? 'izquierda' : 'derecha'})`,
+      fuente: 'IKEA · PAX / GULLABERG armario esquinero, blanco/blanco, 161/111x236 (s39600020)',
+      ancho: ESQ.largo,
+      fondo: ESQ.corto,
+      alto: ESQ.alto,
+      color: '#f1f0eb',
+      crear: () => armarioEsquineroPax(espejo),
+      // en L: el lado largo atrás y el corto en un costado; el hueco de la esquina queda libre
+      piezas: [
+        { x: 0, y: 0, z: 0, an: ESQ.largo, fo: ESQ.fondo, al: ESQ.alto },
+        {
+          x: espejo ? 0 : ESQ.largo - ESQ.fondo,
+          y: ESQ.fondo,
+          z: 0,
+          an: ESQ.fondo,
+          fo: ESQ.corto - ESQ.fondo,
+          al: ESQ.alto,
+        },
+      ],
+    }),
+  ),
 ];
 
 export const esModelo = (id: string) => id.startsWith('modelo:');
@@ -336,6 +526,8 @@ export function comoMueble(m: Modelo): Mueble {
     id: m.id,
     nombre: m.nombre,
     color: m.color,
-    piezas: [{ id: m.id + ':caja', tipo: 'caja', x: 0, y: 0, z: 0, an: m.ancho, fo: m.fondo, al: m.alto }],
+    piezas: m.piezas
+      ? m.piezas.map((p, i) => ({ id: `${m.id}:${i}`, tipo: 'caja' as const, ...p }))
+      : [{ id: m.id + ':caja', tipo: 'caja', x: 0, y: 0, z: 0, an: m.ancho, fo: m.fondo, al: m.alto }],
   };
 }
