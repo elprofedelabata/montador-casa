@@ -83,6 +83,60 @@ function texturaRoble(): THREE.CanvasTexture {
   return t;
 }
 
+/**
+ * Lámina «efecto roble tinte blanco» (IKEA): roble claro lavado en blanco, veta recta vertical,
+ * lamas de unos 4-9 cm con tonos algo distintos, poro fino y algún radio brillante.
+ * La imagen representa un tablero de 50 × 230 cm (256 × 1024 px, unos 2 mm por píxel).
+ */
+function texturaRobleBlanco(semilla: number): THREE.CanvasTexture {
+  const W = 256;
+  const H = 1024;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
+  let s = semilla * 7919 + 13;
+  const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#e3cb9c';
+  g.fillRect(0, 0, W, H);
+
+  // lamas: franjas verticales con su propio tono
+  let x = -azar() * 20;
+  while (x < W) {
+    const an = 18 + azar() * 28;
+    const claro = azar() < 0.5;
+    g.fillStyle = claro ? `rgba(252,240,212,${0.12 + azar() * 0.25})` : `rgba(176,140,96,${0.06 + azar() * 0.14})`;
+    g.fillRect(x, 0, an, H);
+    // veta dentro de la lama: líneas casi rectas con una ondulación lenta
+    const lineas = Math.round(an * (0.7 + azar() * 0.6));
+    for (let i = 0; i < lineas; i++) {
+      const lx = x + azar() * an;
+      const fase = azar() * 10;
+      const amp = 0.4 + azar() * 1.6;
+      g.strokeStyle = `rgba(140,104,62,${0.05 + azar() * 0.16})`;
+      g.lineWidth = 0.4 + azar() * 1.1;
+      g.beginPath();
+      for (let y = 0; y <= H; y += 16) g.lineTo(lx + Math.sin(y / (90 + azar() * 4) + fase) * amp, y);
+      g.stroke();
+    }
+    x += an;
+  }
+  // poro: trazos cortos oscuros a lo largo de la veta
+  for (let k = 0; k < 2600; k++) {
+    g.fillStyle = `rgba(110,80,45,${0.08 + azar() * 0.14})`;
+    g.fillRect(azar() * W, azar() * H, 0.8, 2 + azar() * 7);
+  }
+  // radios del roble: motas claras alargadas
+  for (let k = 0; k < 220; k++) {
+    g.fillStyle = `rgba(255,250,238,${0.18 + azar() * 0.25})`;
+    g.fillRect(azar() * W, azar() * H, 1 + azar() * 2.5, 3 + azar() * 10);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 let mats: Record<string, THREE.Material> | null = null;
 function materiales() {
   if (mats) return mats;
@@ -106,6 +160,18 @@ function materiales() {
     edredon: tela('#e9e3d8', '#ffffff'),
     almohada: tela('#f7f5f1', '#ffffff'),
   };
+  // PAX/FORSAND: cada puerta con su propia lámina, para que no se repita el dibujo
+  const lamina = (semilla: number, tono = '#ffffff') => {
+    const t = texturaRobleBlanco(semilla);
+    return new THREE.MeshStandardMaterial({ color: tono, map: t, bumpMap: t, bumpScale: 0.15, roughness: 0.62 });
+  };
+  mats.paxPuerta1 = lamina(1);
+  mats.paxPuerta2 = lamina(2);
+  mats.paxPuerta3 = lamina(3);
+  mats.paxEstructura = lamina(4);
+  mats.paxInterior = lamina(5, '#ece4d6'); // dentro llega menos luz; un poco más apagado
+  mats.paxTrasera = new THREE.MeshStandardMaterial({ color: '#cdb996', roughness: 0.85 });
+  mats.metal = new THREE.MeshStandardMaterial({ color: '#c9c9c6', metalness: 0.9, roughness: 0.35 });
   return mats;
 }
 
@@ -183,6 +249,60 @@ function canapeLys(op: OpcionesModelo): THREE.Group {
   return g;
 }
 
+// ---------- Armario PAX / FORSAND 150 × 60 × 236, efecto roble tinte blanco (IKEA) ----------
+
+/**
+ * Según la ficha y la foto del producto: 150 × 60 × 236 cm. Son dos estructuras PAX (50 y 100 cm de
+ * ancho, 58 de fondo) con tres puertas FORSAND lisas de 50 × 229 cm con bisagras ocultas; los tiradores
+ * se venden aparte, así que no lleva. Dentro (según la foto): estantes en el módulo de 50 y barra de
+ * colgar con un estante encima en el de 100.
+ * Supuesto: tableros de 1,8 cm, zócalo de 5 cm y alturas de estantes medidas sobre la foto.
+ */
+function armarioPax(): THREE.Group {
+  const M = materiales();
+  const g = new THREE.Group();
+  const AN = 150;
+  const AL = 236;
+  const FO_EST = 58; // estructura
+  const T = 1.8; // grueso de los tableros
+  const PUERTA = 1.9;
+  const ZOCALO = 5;
+  const z0 = -30; // trasera
+  const zF = z0 + FO_EST; // frente de la estructura
+  const caja = (an: number, al: number, fo: number) => new THREE.BoxGeometry(an, al, fo);
+
+  // una estructura PAX: dos costados, techo, base sobre zócalo, zócalo delantero y trasera
+  const estructura = (x0: number, ancho: number) => {
+    const cx = x0 + ancho / 2;
+    const zc = z0 + FO_EST / 2;
+    for (const x of [x0 + T / 2, x0 + ancho - T / 2]) pieza(g, caja(T, AL, FO_EST), M.paxEstructura, x, AL / 2, zc);
+    const dentro = ancho - 2 * T;
+    pieza(g, caja(dentro, T, FO_EST), M.paxEstructura, cx, AL - T / 2, zc);
+    pieza(g, caja(dentro, T, FO_EST - 1), M.paxInterior, cx, ZOCALO + T / 2, zc - 0.5);
+    pieza(g, caja(dentro, ZOCALO, T), M.paxEstructura, cx, ZOCALO / 2, zF - T / 2 - 1);
+    pieza(g, caja(dentro, AL - ZOCALO - T, 0.4), M.paxTrasera, cx, (AL + ZOCALO) / 2, z0 + 0.6);
+    return { cx, dentro };
+  };
+  const izq = estructura(-AN / 2, 50);
+  const der = estructura(-AN / 2 + 50, 100);
+
+  // estantes: cuatro en el módulo de 50; uno arriba y la barra debajo en el de 100
+  const estante = (cx: number, ancho: number, y: number) =>
+    pieza(g, caja(ancho - 0.4, T, FO_EST - 4), M.paxInterior, cx, y, z0 + 1 + (FO_EST - 4) / 2);
+  for (const y of [45, 95, 143, 197]) estante(izq.cx, izq.dentro, y);
+  estante(der.cx, der.dentro, 200);
+  const barra = pieza(g, new THREE.CylinderGeometry(1.2, 1.2, der.dentro - 0.4, 16), M.metal, der.cx, 192, z0 + FO_EST / 2);
+  barra.rotation.z = Math.PI / 2;
+
+  // tres puertas FORSAND lisas, cerradas, con juntas de 4 mm entre ellas
+  const AN_P = 49.6;
+  const AL_P = 229;
+  const yP = ZOCALO + 0.2 + AL_P / 2;
+  const puertas = [M.paxPuerta1, M.paxPuerta2, M.paxPuerta3];
+  [-50, 0, 50].forEach((x, i) => pieza(g, caja(AN_P, AL_P, PUERTA), puertas[i], x, yP, zF + 0.1 + PUERTA / 2));
+  return g;
+}
+
 export const MODELOS: Modelo[] = [
   {
     id: 'modelo:kenay-lys-150',
@@ -194,6 +314,16 @@ export const MODELOS: Modelo[] = [
     color: '#d6cfc2',
     vestible: true,
     crear: canapeLys,
+  },
+  {
+    id: 'modelo:ikea-pax-forsand-150',
+    nombre: 'Armario PAX/FORSAND 150×60×236',
+    fuente: 'IKEA · PAX / FORSAND combinación armario, efecto roble tinte blanco (s09502771)',
+    ancho: 150,
+    fondo: 60,
+    alto: 236,
+    color: '#dcc7a0',
+    crear: armarioPax,
   },
 ];
 
