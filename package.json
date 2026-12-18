@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "simulador": "vite simulador --port 5174 --open"
   },
   "dependencies": {
     "@fontsource/architects-daughter": "^5.3.1",

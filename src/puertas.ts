@@ -126,6 +126,7 @@ export function objetoPuertas(pl: Plano, estilo: Estilo): { grupo: THREE.Group; 
     const grupo = new THREE.Group();
     grupo.position.set((a.x + fin.x) / 2, 0, (a.y + fin.y) / 2);
     grupo.rotation.y = -Math.atan2(u.y, u.x);
+    grupo.userData.enMuro = true; // va con su muro (el simulador la oculta si oculta el muro)
     g.add(grupo);
 
     const F = 2; // grueso del forro del hueco

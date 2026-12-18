@@ -47,6 +47,7 @@ export function objetoVentanas(pl: Plano, estilo: Estilo): THREE.Group {
     const ventana = new THREE.Group();
     ventana.position.set((a.x + b.x) / 2, (h.z0 + h.z1) / 2, (a.y + b.y) / 2);
     ventana.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x);
+    ventana.userData.enMuro = true; // va con su muro (el simulador la oculta si oculta el muro)
     const M = MARCO;
     const conAristas = !real;
     pieza(ventana, marco, [largo, M, FONDO_MARCO], [0, alto / 2 - M / 2, 0], conAristas);
