@@ -24,6 +24,7 @@ import {
 import { store, uid, type Colocado, type Mueble } from '../src/store';
 import { traer } from '../src/sync';
 import { objetoMueble } from '../src/tres';
+import { crearFoto } from './foto';
 import { HABITACION, apartarParedes, crearHabitacion } from './habitacion';
 import { MODELOS, comoMueble, esModelo, modelo } from './modelos';
 import './estilo.css';
@@ -49,6 +50,7 @@ app.innerHTML = `
       <button class="b-planta" title="Vista desde arriba">Planta</button>
       <span class="sep"></span>
       <button class="b-medir" title="Medir entre dos puntos (M)">Medir</button>
+      <button class="b-foto" title="Imagen fotorrealista del encuadre actual (trazado de rayos)">Foto</button>
       <span class="sep"></span>
       <button class="b-traer" title="Copiar aquí los muebles colocados en esta habitación en la app">Traer de la casa</button>
       <button class="b-vaciar" title="Quitar todos los muebles">Vaciar</button>
@@ -67,6 +69,11 @@ app.innerHTML = `
         <button class="s-quitar" title="Quitar (Supr)">Quitar</button>
       </div>
       <div class="ayuda"></div>
+      <div class="foto-barra" hidden>
+        <span class="f-estado"></span>
+        <button class="f-guardar">Guardar imagen</button>
+        <button class="f-salir">Volver (Esc)</button>
+      </div>
     </div>
   </div>`;
 const vista = app.querySelector<HTMLDivElement>('.vista')!;
@@ -380,7 +387,7 @@ let pulsado: { x: number; y: number } | null = null;
 renderer.domElement.addEventListener(
   'pointerdown',
   (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || foto.activo) return;
     pulsado = { x: e.clientX, y: e.clientY };
     apuntar(e);
     if (medir) return;
@@ -593,6 +600,10 @@ function pintarAyuda() {
 
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea')) return;
+  if (foto.activo) {
+    if (e.key === 'Escape') salirFoto();
+    return;
+  }
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
   if (ctrl && k === 'z') {
@@ -617,9 +628,52 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Delete' || e.key === 'Backspace') quitar();
 });
 
+// ---------- Modo Foto (trazado de rayos) ----------
+
+const barraFoto = app.querySelector<HTMLDivElement>('.foto-barra')!;
+const estadoFoto = app.querySelector<HTMLSpanElement>('.f-estado')!;
+const bFoto = app.querySelector<HTMLButtonElement>('.b-foto')!;
+const foto = crearFoto(vista, escena, camara, (t) => (estadoFoto.textContent = t));
+
+/** Lo que es de trabajo (cajas de selección, cotas, regla) no sale en la foto */
+function ayudasVisibles(si: boolean) {
+  resaltes.visible = cotas.visible = medida.visible = si;
+  etiquetas.domElement.hidden = !si;
+  panelSel.style.visibility = si ? '' : 'hidden';
+  ayuda.hidden = !si;
+}
+
+async function entrarFoto() {
+  if (medir) ponerMedir(false);
+  ayudasVisibles(false);
+  orbita.enabled = false;
+  bFoto.classList.add('on');
+  barraFoto.hidden = false;
+  try {
+    await foto.iniciar();
+  } catch (err) {
+    salirFoto();
+    alert((err as Error).message || 'No se pudo preparar la foto.');
+  }
+}
+function salirFoto() {
+  foto.parar();
+  ayudasVisibles(true);
+  orbita.enabled = true;
+  bFoto.classList.remove('on');
+  barraFoto.hidden = true;
+}
+bFoto.addEventListener('click', () => (foto.activo ? salirFoto() : void entrarFoto()));
+app.querySelector('.f-salir')!.addEventListener('click', salirFoto);
+app.querySelector('.f-guardar')!.addEventListener('click', () => {
+  const fecha = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+  foto.guardar(`habitacion-2-${fecha}.png`);
+});
+
 // ---------- Arranque ----------
 
 renderer.setAnimationLoop(() => {
+  if (foto.activo) return; // mientras tanto pinta el trazado de rayos
   orbita.update();
   renderer.render(escena, camara);
   etiquetas.render(escena, camara);

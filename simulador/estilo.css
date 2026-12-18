@@ -193,3 +193,34 @@ button.on {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
+
+.lienzo-foto {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.foto-barra {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  background: rgba(20, 20, 20, 0.72);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.foto-barra button {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.foto-barra button:hover {
+  border-color: #fff;
+}

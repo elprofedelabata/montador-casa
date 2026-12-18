@@ -13,7 +13,9 @@
     "@fontsource/architects-daughter": "^5.3.1",
     "polygon-clipping": "^0.15.7",
     "roughjs": "^4.6.6",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "three-gpu-pathtracer": "^0.0.31",
+    "three-mesh-bvh": "^0.10.1"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
