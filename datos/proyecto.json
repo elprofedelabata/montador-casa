@@ -276,6 +276,23 @@
           "al": 201
         }
       ]
+    },
+    {
+      "id": "rfeztkam",
+      "nombre": "Mueble nuevo",
+      "color": "#e0c78a",
+      "piezas": [
+        {
+          "id": "vu4anps8",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -350,5 +367,5 @@
       "rot": 270
     }
   ],
-  "actualizado": 1797626248894
+  "actualizado": 1797626933461
 }
