@@ -279,8 +279,8 @@
     },
     {
       "id": "rfeztkam",
-      "nombre": "Mueble nuevo",
-      "color": "#e0c78a",
+      "nombre": "Mesa niña",
+      "color": "#ffffff",
       "piezas": [
         {
           "id": "vu4anps8",
@@ -407,5 +407,5 @@
       "rot": 270
     }
   ],
-  "actualizado": 1797627066592
+  "actualizado": 1797627239602
 }
