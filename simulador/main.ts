@@ -25,6 +25,7 @@ import { store, uid, type Colocado, type Mueble } from '../src/store';
 import { traer } from '../src/sync';
 import { objetoMueble } from '../src/tres';
 import { HABITACION, apartarParedes, crearHabitacion } from './habitacion';
+import { MODELOS, comoMueble, esModelo, modelo } from './modelos';
 import './estilo.css';
 
 /**
@@ -61,6 +62,7 @@ app.innerHTML = `
         <button class="s-izq" title="Girar 15° (Q)">⟲ 15°</button>
         <button class="s-der" title="Girar 15° (E)">⟳ 15°</button>
         <button class="s-90" title="Girar 90° (R)">↻ 90°</button>
+        <button class="s-colchon" title="Poner o quitar colchón y ropa de cama (C)">Colchón</button>
         <button class="s-dup" title="Duplicar (Ctrl+D)">Duplicar</button>
         <button class="s-quitar" title="Quitar (Supr)">Quitar</button>
       </div>
@@ -128,7 +130,9 @@ new ResizeObserver(() => {
 
 // ---------- Distribución (guardada en este navegador) ----------
 
-let dist: Colocado[] = [];
+/** En el simulador, un mueble colocado puede llevar opciones del modelo (p. ej. colchón) */
+type ColocadoSim = Colocado & { colchon?: boolean };
+let dist: ColocadoSim[] = [];
 try {
   const d = JSON.parse(localStorage.getItem(CLAVE) || 'null');
   if (Array.isArray(d?.colocados)) dist = d.colocados;
@@ -176,7 +180,15 @@ function rehacer() {
   reconstruir();
 }
 
-const mueble = (id: string): Mueble | undefined => store.datos.muebles.find((m) => m.id === id);
+const mueble = (id: string): Mueble | undefined => {
+  if (esModelo(id)) {
+    const md = modelo(id);
+    return md && comoMueble(md);
+  }
+  return store.datos.muebles.find((m) => m.id === id);
+};
+/** Todos los muebles que pueden aparecer: los de Construir y los modelos detallados */
+const todosMuebles = (): Mueble[] => [...store.datos.muebles, ...MODELOS.map(comoMueble)];
 const colocado = (id: string | null) => dist.find((c) => c.id === id);
 
 // ---------- Muebles en 3D ----------
@@ -192,9 +204,10 @@ function reconstruir() {
   grupoMuebles.clear();
   objetos.clear();
   for (const c of dist) {
+    const md = modelo(c.mueble);
     const m = mueble(c.mueble);
     if (!m) continue;
-    const o = objetoMueble(m, null, 'realista');
+    const o = md ? md.crear({ colchon: c.colchon }) : objetoMueble(m, null, 'realista');
     o.userData.colocado = c.id;
     grupoMuebles.add(o);
     objetos.set(c.id, o);
@@ -212,7 +225,7 @@ function actualizar() {
     o.rotation.y = (-c.rot * Math.PI) / 180;
   }
   resaltes.clear();
-  const choc = choques(store.datos.muebles, dist);
+  const choc = choques(todosMuebles(), dist);
   for (const c of dist) {
     const o = objetos.get(c.id);
     if (!o) continue;
@@ -453,6 +466,11 @@ function pintarPanel() {
   if (!c || !m) return;
   const h = huella(m);
   panelSel.querySelector('.s-nombre')!.textContent = m.nombre;
+  const md = modelo(c.mueble);
+  const bColchon = panelSel.querySelector<HTMLButtonElement>('.s-colchon')!;
+  bColchon.hidden = !md?.vestible;
+  bColchon.classList.toggle('on', !!c.colchon);
+  panelSel.title = md ? md.fuente : '';
   panelSel.querySelector('.s-dim')!.textContent = `${Math.round(h.an)} × ${Math.round(h.fo)} × ${Math.round(h.al)} cm · ${Math.round(c.rot)}°`;
 }
 
@@ -485,12 +503,31 @@ panelSel.querySelector('.s-izq')!.addEventListener('click', () => girar(-15));
 panelSel.querySelector('.s-der')!.addEventListener('click', () => girar(15));
 panelSel.querySelector('.s-90')!.addEventListener('click', () => girar(90));
 panelSel.querySelector('.s-dup')!.addEventListener('click', duplicar);
+function alternarColchon() {
+  const c = colocado(sel);
+  if (!c || !modelo(c.mueble)?.vestible) return;
+  cambiar(() => (c.colchon = !c.colchon));
+  reconstruir();
+}
+panelSel.querySelector('.s-colchon')!.addEventListener('click', alternarColchon);
 panelSel.querySelector('.s-quitar')!.addEventListener('click', quitar);
 
 // ---------- Lista de muebles ----------
 
 function pintarLista() {
   lista.replaceChildren();
+  // modelos detallados de muebles reales
+  for (const md of MODELOS) {
+    const li = document.createElement('li');
+    li.className = 'modelo';
+    li.innerHTML = `<span class="color"></span><span class="nombre"></span><span class="dim"></span>`;
+    (li.querySelector('.color') as HTMLElement).style.background = md.color;
+    li.querySelector('.nombre')!.textContent = md.nombre;
+    li.querySelector('.dim')!.textContent = `${md.ancho}×${md.fondo}`;
+    li.title = `${md.fuente} · añadir a la habitación`;
+    li.addEventListener('click', () => anadir(comoMueble(md)));
+    lista.append(li);
+  }
   for (const m of store.datos.muebles) {
     const h = huella(m);
     const li = document.createElement('li');
@@ -573,6 +610,7 @@ addEventListener('keydown', (e) => {
     sel = null;
     actualizar();
   } else if (k === 'm' && !ctrl) ponerMedir();
+  else if (k === 'c' && !ctrl) alternarColchon();
   else if (k === 'q') girar(-15);
   else if (k === 'e') girar(15);
   else if (k === 'r') girar(e.shiftKey ? -90 : 90);

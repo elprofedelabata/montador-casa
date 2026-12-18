@@ -183,3 +183,13 @@ button.on {
   pointer-events: none;
   text-shadow: 0 0 4px #fff;
 }
+
+.lista li.modelo .nombre {
+  font-weight: 600;
+}
+.lista li.modelo + li:not(.modelo) {
+  margin-top: 8px;
+  border-top: 1px solid var(--linea);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
