@@ -239,6 +239,23 @@
           "al": 45
         }
       ]
+    },
+    {
+      "id": "887q0aoh",
+      "nombre": "Armario esquinero",
+      "color": "#a8c49a",
+      "piezas": [
+        {
+          "id": "r7b73rrk",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -306,5 +323,5 @@
       "rot": 270
     }
   ],
-  "actualizado": 1797624007563
+  "actualizado": 1797625683029
 }
