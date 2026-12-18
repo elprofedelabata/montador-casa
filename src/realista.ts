@@ -5,7 +5,7 @@ import { objetoVentanas } from './ventanas';
 import { cajaG, materialReal, plantaMuro, unir } from './tres';
 
 /**
- * Estilo "Realista" del visor: tarima de roble claro, paredes pintadas en un gris cálido, rodapié
+ * Estilo "Realista" del visor: tarima de roble natural, paredes pintadas en un gris cálido, rodapié
  * blanco, ventanas con marco blanco y cristal, y techo (solo visible al pasear). Sin texturas
  * descargadas: la tarima se dibuja aquí mismo en un canvas.
  */
@@ -15,83 +15,144 @@ const BLANCO = '#f6f5f1';
 const ARMARIO = '#efece6';
 
 // Tamaño real que cubre una repetición de la textura de tarima (cm)
-const TARIMA_AN = 100; // 5 lamas de 20 cm
-const TARIMA_LA = 260; // dos lamas de 130 cm a lo largo
+const TARIMA_LA = 260; // a lo largo de las lamas: dos lamas de 130 cm
+const TARIMA_AN = 100; // a lo ancho: 5 lamas de 20 cm
 
-/** Tarima laminada de roble claro: lamas de 20 × 130 cm con veta, juntas al tresbolillo. */
+/**
+ * Laminado de roble natural como el de la casa (sacado de la foto): beige tostado apagado, poco
+ * contraste entre lamas, veta en llama («catedral») y vetas rectas finas, poro, y juntas muy
+ * discretas. Lamas de 20 × 130 cm al tresbolillo, a lo largo del eje x del plano (las habitaciones
+ * con ventana al fondo las tienen hacia la ventana, como en la foto).
+ * El canvas va con las lamas en horizontal: x = a lo largo, y = a lo ancho.
+ */
 function texturaTarima(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
-  const W = 1024;
-  const H = Math.round((W * TARIMA_LA) / TARIMA_AN);
+  const PX = 6; // píxeles por cm
+  const W = TARIMA_LA * PX;
+  const H = TARIMA_AN * PX;
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
   const g = cv.getContext('2d')!;
-  let semilla = 12345;
+  let semilla = 4242;
   const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
-  const columnas = 5;
-  const an = W / columnas;
+  const filas = 5;
+  const an = H / filas;
+  const largo = W / 2;
 
-  /** Una lama de y0 a y1 (puede salirse por abajo: se repite arriba para que la textura case) */
-  const lama = (x: number, y0: number, largo: number) => {
-    for (const desp of [0, -H]) {
-      const y = y0 + desp;
-      if (y + largo < 0 || y > H) continue;
+  /** Una lama de x0 a x0 + largo y de y a y + an; si se sale por la derecha se repite por la izquierda */
+  const lama = (x0: number, y: number) => {
+    // tono propio de la lama: roble natural apagado, unas más claras que otras
+    const tono = 33 + azar() * 5;
+    const sat = 21 + azar() * 8;
+    const luz = 55 + azar() * 7;
+    // dibujo de la lama: líneas de veta (se reutiliza en las dos copias)
+    const finas = Array.from({ length: 14 + Math.floor(azar() * 10) }, () => ({
+      y: azar() * an,
+      amp: 1 + azar() * 4,
+      per: 80 + azar() * 260,
+      fase: azar() * 6.3,
+      a: 0.025 + azar() * 0.05,
+      w: 0.8 + azar() * 1.6,
+      osc: azar() < 0.7,
+    }));
+    const llamas = azar() < 0.85 ? 1 + Math.floor(azar() * 2) : 0;
+    const catedrales = Array.from({ length: llamas }, () => ({
+      x: largo * (0.1 + azar() * 0.8),
+      y: an * (0.3 + azar() * 0.4),
+      L: largo * (0.12 + azar() * 0.16),
+      capas: 4 + Math.floor(azar() * 4),
+      paso: 5 + azar() * 6, // separación entre anillos, en px
+    }));
+    // manchas largas y difusas: el «dibujo» que se ve de lejos
+    const vetasAnchas = Array.from({ length: 4 + Math.floor(azar() * 4) }, () => ({
+      y: azar() * an,
+      w: 8 + azar() * 30,
+      x0: azar() * largo * 0.6,
+      l: largo * (0.3 + azar() * 0.7),
+      a: 0.05 + azar() * 0.08,
+      claro: azar() < 0.45,
+    }));
+    const poro = Array.from({ length: 700 }, () => [azar() * largo, azar() * an, 2 + azar() * 7, azar()]);
+
+    for (const desp of [0, -W]) {
+      const x = x0 + desp;
+      if (x + largo < 0 || x > W) continue;
       g.save();
       g.beginPath();
-      g.rect(x, y, an, largo);
+      g.rect(x, y, largo, an);
       g.clip();
-      // tono base con ligeras variaciones entre lamas
-      const l = 66 + azar() * 7;
-      const sat = 32 + azar() * 10;
-      g.fillStyle = `hsl(${32 + azar() * 5}, ${sat}%, ${l}%)`;
-      g.fillRect(x, y, an, largo);
-      // vetas: líneas largas onduladas, muy suaves
-      const vetas = 26 + Math.floor(azar() * 12);
-      for (let k = 0; k < vetas; k++) {
-        const vx = x + azar() * an;
-        const amp = 2 + azar() * 6;
-        const per = 120 + azar() * 260;
-        const fase = azar() * Math.PI * 2;
+      // base con una variación suave a lo largo
+      const grad = g.createLinearGradient(x, 0, x + largo, 0);
+      grad.addColorStop(0, `hsl(${tono}, ${sat}%, ${luz - 1.5}%)`);
+      grad.addColorStop(0.5, `hsl(${tono + 1}, ${sat + 2}%, ${luz + 1.5}%)`);
+      grad.addColorStop(1, `hsl(${tono}, ${sat}%, ${luz - 1}%)`);
+      g.fillStyle = grad;
+      g.fillRect(x, y, largo, an);
+      // vetas anchas y difusas
+      g.save();
+      g.filter = 'blur(6px)';
+      for (const v of vetasAnchas) {
+        g.fillStyle = v.claro ? `rgba(232,216,190,${v.a})` : `rgba(88,70,50,${v.a})`;
+        g.fillRect(x + v.x0, y + v.y - v.w / 2, v.l, v.w);
+      }
+      g.restore();
+      // vetas finas casi rectas
+      for (const v of finas) {
         g.beginPath();
-        for (let t = 0; t <= largo; t += 8) {
-          const px = vx + Math.sin(t / per + fase) * amp;
-          if (t) g.lineTo(px, y + t);
-          else g.moveTo(px, y + t);
+        for (let t = 0; t <= largo; t += 10) {
+          const py = y + v.y + Math.sin(t / v.per + v.fase) * v.amp;
+          if (t) g.lineTo(x + t, py);
+          else g.moveTo(x + t, py);
         }
-        g.strokeStyle = `rgba(${110 + azar() * 30}, ${70 + azar() * 20}, 40, ${0.05 + azar() * 0.09})`;
-        g.lineWidth = 0.8 + azar() * 2.2;
+        g.strokeStyle = v.osc ? `rgba(92,74,52,${v.a})` : `rgba(240,228,208,${v.a})`;
+        g.lineWidth = v.w;
         g.stroke();
       }
-      // algún nudo suave
-      if (azar() < 0.5) {
-        const nx = x + an * (0.2 + azar() * 0.6);
-        const ny = y + largo * azar();
-        const grad = g.createRadialGradient(nx, ny, 0, nx, ny, 10 + azar() * 10);
-        grad.addColorStop(0, 'rgba(110,70,35,0.28)');
-        grad.addColorStop(1, 'rgba(110,70,35,0)');
-        g.fillStyle = grad;
-        g.fillRect(nx - 30, ny - 30, 60, 60);
+      // veta en llama: líneas que se cierran en arco hacia un punto
+      for (const c of catedrales) {
+        for (let k = -c.capas; k <= c.capas; k++) {
+          if (!k) continue;
+          const o = k * c.paso;
+          g.beginPath();
+          for (let t = -c.L * 3; t <= c.L * 3; t += 6) {
+            const bulto = Math.exp(-((t / c.L) ** 2));
+            const py = y + c.y + o * (1 - 0.85 * bulto) + Math.sign(k) * bulto * 2;
+            const px = x + c.x + t;
+            if (t === -c.L * 3) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.strokeStyle = `rgba(84,66,45,${0.08 + (1 - Math.abs(k) / c.capas) * 0.12})`;
+          g.lineWidth = 1.5 + azar() * 2;
+          g.stroke();
+        }
       }
-      // juntas: un poco más oscuras en los bordes de la lama
-      g.strokeStyle = 'rgba(90,62,35,0.35)';
-      g.lineWidth = 2;
-      g.strokeRect(x + 1, y + 1, an - 2, largo - 2);
+      // poro: trazos muy cortos a lo largo de la veta
+      for (const [px, py, l, a] of poro) {
+        g.fillStyle = `rgba(80,64,46,${0.05 + a * 0.1})`;
+        g.fillRect(x + px, y + py, l, 0.8);
+      }
+      // juntas: microbisel apenas marcado en los cantos largos, más suave en las testas
+      g.fillStyle = 'rgba(70,56,40,0.28)';
+      g.fillRect(x, y, largo, 1.2);
+      g.fillStyle = 'rgba(255,245,228,0.10)';
+      g.fillRect(x, y + 1.2, largo, 1);
+      g.fillStyle = 'rgba(70,56,40,0.16)';
+      g.fillRect(x, y, 1.2, an);
       g.restore();
     }
   };
 
-  const largo = H / 2; // dos lamas por columna en cada repetición
-  for (let i = 0; i < columnas; i++) {
-    const inicio = azar() * H;
-    lama(i * an, inicio, largo);
-    lama(i * an, inicio + largo, largo);
+  for (let i = 0; i < filas; i++) {
+    const inicio = azar() * W;
+    lama(inicio, i * an);
+    lama(inicio + largo, i * an);
   }
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  // las UV del suelo están en cm: una repetición cada TARIMA_AN × TARIMA_LA
-  tex.repeat.set(1 / TARIMA_AN, 1 / TARIMA_LA);
+  // las UV del suelo están en cm: una repetición cada TARIMA_LA (x) × TARIMA_AN (y)
+  tex.repeat.set(1 / TARIMA_LA, 1 / TARIMA_AN);
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return tex;
 }
@@ -171,7 +232,8 @@ export function objetoCasaRealista(pl: Plano, renderer: THREE.WebGLRenderer) {
   }
 
   // suelo de tarima en las estancias; baldosa de exterior en la terraza
-  const suelo = new THREE.MeshStandardMaterial({ map: texturaTarima(renderer), roughness: 0.55, metalness: 0 });
+  // laminado de acabado satinado (en la foto da un reflejo suave de la ventana)
+  const suelo = new THREE.MeshStandardMaterial({ map: texturaTarima(renderer), roughness: 0.48, metalness: 0 });
   const sueloFuera = new THREE.MeshStandardMaterial({ map: texturaBaldosa(renderer), roughness: 0.85, metalness: 0 });
   // al techo apenas le llega luz desde abajo: algo de luz propia para que se vea blanco
   const techoMat = new THREE.MeshStandardMaterial({
