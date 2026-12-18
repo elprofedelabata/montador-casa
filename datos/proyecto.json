@@ -405,7 +405,14 @@
       "x": -397.2,
       "y": -71.5,
       "rot": 270
+    },
+    {
+      "id": "cmi1sskq",
+      "mueble": "rfeztkam",
+      "x": -555.6,
+      "y": -223,
+      "rot": 0
     }
   ],
-  "actualizado": 1797627239602
+  "actualizado": 1797627245366
 }
