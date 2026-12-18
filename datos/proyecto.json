@@ -243,13 +243,6 @@
   ],
   "colocados": [
     {
-      "id": "i24ph02o",
-      "mueble": "2za7gviq",
-      "x": -124.4,
-      "y": -834,
-      "rot": 0
-    },
-    {
       "id": "qfoii6lm",
       "mueble": "mw6r85ux",
       "x": -19.6,
@@ -313,5 +306,5 @@
       "rot": 270
     }
   ],
-  "actualizado": 1797623929716
+  "actualizado": 1797623942638
 }
