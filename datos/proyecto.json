@@ -243,7 +243,7 @@
     {
       "id": "887q0aoh",
       "nombre": "Armario esquinero",
-      "color": "#a8c49a",
+      "color": "#ffffff",
       "piezas": [
         {
           "id": "r7b73rrk",
@@ -414,5 +414,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1797627245366
+  "actualizado": 1797627252910
 }
