@@ -61,7 +61,8 @@ export function crearFoto(
   async function preparar() {
     if (renderer && trazador) return;
     if (!('gpu' in navigator)) throw new Error('Este navegador no tiene WebGPU, que hace falta para el modo Foto.');
-    renderer = new WebGPURenderer({ antialias: false });
+    // en portátiles con dos gráficas, pedir la potente (si no, el navegador suele dar la integrada)
+    renderer = new WebGPURenderer({ antialias: false, powerPreference: 'high-performance' });
     await renderer.init();
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;

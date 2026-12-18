@@ -1,6 +1,7 @@
 import '@fontsource/architects-daughter/400.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import {
   DIRS,
@@ -25,7 +26,7 @@ import { store, uid, type Colocado, type Mueble } from '../src/store';
 import { traer } from '../src/sync';
 import { objetoMueble } from '../src/tres';
 import { crearFoto } from './foto';
-import { HABITACION, apartarParedes, crearHabitacion } from './habitacion';
+import { DIR_SOL, HABITACION, apartarParedes, crearHabitacion } from './habitacion';
 import { MODELOS, comoMueble, esModelo, modelo } from './modelos';
 import './estilo.css';
 
@@ -51,6 +52,7 @@ app.innerHTML = `
       <span class="sep"></span>
       <button class="b-medir" title="Medir entre dos puntos (M)">Medir</button>
       <button class="b-foto" title="Imagen fotorrealista del encuadre actual (trazado de rayos)">Foto</button>
+      <button class="b-blender" title="Guardar la escena y este encuadre para renderizarlos en Blender">Exportar a Blender</button>
       <span class="sep"></span>
       <button class="b-traer" title="Copiar aquí los muebles colocados en esta habitación en la app">Traer de la casa</button>
       <button class="b-vaciar" title="Quitar todos los muebles">Vaciar</button>
@@ -83,7 +85,7 @@ const ayuda = app.querySelector<HTMLDivElement>('.ayuda')!;
 
 // ---------- Escena ----------
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 vista.prepend(renderer.domElement);
 const etiquetas = new CSS2DRenderer();
@@ -669,6 +671,47 @@ app.querySelector('.f-guardar')!.addEventListener('click', () => {
   const fecha = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
   foto.guardar(`habitacion-2-${fecha}.png`);
 });
+
+// ---------- Exportar a Blender ----------
+
+/**
+ * Guarda en un .glb lo que se ve ahora: la habitación (sin las paredes ocultas), los muebles y la
+ * cámara del encuadre, en metros. El script blender/render.py lo carga, pone el sol y el cielo, y
+ * renderiza con Cycles.
+ */
+function exportarBlender() {
+  const raiz = new THREE.Group();
+  raiz.name = 'Simulador';
+  raiz.scale.setScalar(0.01); // la escena está en cm; Blender trabaja en metros
+  const cam = camara.clone();
+  cam.name = 'Camara';
+  cam.near = 0.05 / 0.01; // los planos de recorte se escalan con la raíz
+  cam.far = 200 / 0.01;
+  cam.updateProjectionMatrix();
+  const datos = {
+    habitacion: HABITACION,
+    sol: [DIR_SOL.x, DIR_SOL.y, DIR_SOL.z], // en ejes de three.js (y hacia arriba)
+    aspecto: camara.aspect,
+    fov: camara.fov,
+  };
+  raiz.userData = datos;
+  cam.userData = datos;
+  raiz.add(hab.grupo.clone(), grupoMuebles.clone(), cam);
+  raiz.updateMatrixWorld(true);
+  new GLTFExporter().parse(
+    raiz,
+    (glb) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([glb as ArrayBuffer], { type: 'model/gltf-binary' }));
+      a.download = 'simulador-habitacion-2.glb';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    },
+    (err) => alert('No se pudo exportar la escena: ' + err.message),
+    { binary: true, onlyVisible: true },
+  );
+}
+app.querySelector('.b-blender')!.addEventListener('click', exportarBlender);
 
 // ---------- Arranque ----------
 

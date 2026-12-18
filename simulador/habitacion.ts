@@ -13,6 +13,8 @@ import { materialReal } from '../src/tres';
  */
 
 export const HABITACION = 'Habitación 2';
+/** dirección de la que viene el sol (hacia la luz), la misma para la vista y para Blender */
+export const DIR_SOL = new THREE.Vector3(-0.8, 1.6, 0.5).normalize();
 const MARGEN = 25; // cuánto se deja de las paredes vecinas alrededor de la habitación (cm)
 
 export interface Habitacion {
@@ -118,7 +120,7 @@ function iluminar(renderer: THREE.WebGLRenderer, escena: THREE.Scene, caja: Habi
   const cz = (caja.y0 + caja.y1) / 2;
   const R = Math.max(caja.x1 - caja.x0, caja.y1 - caja.y0);
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.7);
-  sol.position.set(cx - R * 0.8, R * 1.6, cz + R * 0.5);
+  sol.position.set(cx, 0, cz).addScaledVector(DIR_SOL, R * 1.9);
   sol.target.position.set(cx, 0, cz);
   sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
