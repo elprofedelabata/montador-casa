@@ -4,7 +4,8 @@ PWA para planificar la distribución de los muebles de casa.
 
 - **Montar**: plano en planta con estilo croquis. Arrastra muebles desde la bandeja, muévelos, gíralos y mira las distancias.
 - **Construir**: crea muebles a partir de cajas y cilindros, con medidas en cm.
-- **Ver**: visor 3D (maqueta o paseo en primera persona). En móvil solo está disponible este modo.
+- **Ver**: visor 3D (maqueta o paseo en primera persona). 
+Sin token de GitHub (y siempre en móvil) la app es de visita: **Ver** y **Plano**, que es Montar en modo consulta, con las herramientas de estancia, distancia y superficie pero sin poder tocar los muebles.
 
 ## Uso
 
@@ -20,7 +21,7 @@ Es fijo y se define a mano en [`src/casa.ts`](src/casa.ts): paredes por su eje y
 
 ## Datos
 
-Los muebles y su colocación se guardan en el navegador. **Exportar** descarga un `.json` e **Importar** lo carga (así se lleva al móvil).
+Los muebles y su colocación se guardan en `datos/proyecto.json`, en este repositorio. Cualquiera los lee; para guardarlos hace falta pegar un token de GitHub (icono de la nube).
 
 ## Atajos (Montar)
 
@@ -34,6 +35,8 @@ Los muebles y su colocación se guardan en el navegador. **Exportar** descarga u
 | Alt al arrastrar | sin imán |
 | Ctrl+D | duplicar |
 | Supr | quitar del plano |
-| M | medir |
+| E | información de una estancia |
+| M | medir distancia |
+| S | medir superficie |
 | F | encuadrar |
 | Ctrl+Z / Ctrl+Y | deshacer / rehacer |

@@ -31,13 +31,19 @@ type Arrastre =
   | { tipo: 'mover'; id: string; dx: number; dy: number; sx: number; sy: number; clave: string; movido: boolean }
   | { tipo: 'girar'; id: string; clave: string }
   | { tipo: 'pan'; sx: number; sy: number; ox: number; oy: number }
-  | { tipo: 'medir' };
+  | { tipo: 'medir' }
+  /** dedo apoyado con la herramienta de superficie: si no se mueve es un punto; si se mueve, desplaza */
+  | { tipo: 'toque'; sx: number; sy: number; ox: number; oy: number; movido: boolean };
 
 type Herramienta = 'mover' | 'estancia' | 'medir' | 'superficie';
 
 const FANTASMA = '__fantasma';
 
-export function crearMontar(ctx: Contexto): ModoUI {
+/**
+ * El plano. Con `soloLectura` (visitas) es de consulta: se puede desplazar, ampliar, ver la
+ * información de las estancias y medir, pero no hay bandeja ni forma de tocar los muebles.
+ */
+export function crearMontar(ctx: Contexto, soloLectura = false): ModoUI {
   const el = crearEl(`
     <section class="modo montar">
       <div class="lienzo">
@@ -97,6 +103,12 @@ export function crearMontar(ctx: Contexto): ModoUI {
   let fantasma: Colocado | null = null;
   let espacio = false;
   let pendiente = false;
+  /** el último gesto ha sido con el dedo: más margen para acertar y otros textos de ayuda */
+  let tactil = matchMedia('(pointer: coarse)').matches;
+  const dedos = new Map<number, V>();
+  let pinza: { d: number; centro: V; escala: number } | null = null;
+  let ultimoToque = { t: 0, p: v(0, 0) };
+  bandeja.hidden = soloLectura;
 
   const pedir = () => {
     if (!pendiente) {
@@ -117,13 +129,15 @@ export function crearMontar(ctx: Contexto): ModoUI {
     const w = k.x1 - k.x0;
     const h = k.y1 - k.y0;
     // margen extra arriba para los paneles flotantes
-    escala = Math.min((W - 80) / w, (H - 110) / h);
+    escala = Math.min((W - Math.min(80, W * 0.07)) / w, (H - 110) / h);
     ox = (W - w * escala) / 2 - k.x0 * escala;
     oy = 60 + (H - 90 - h * escala) / 2 - k.y0 * escala;
     pedir();
   }
 
   new ResizeObserver(() => {
+    // al girar el móvil cambia el ancho: se vuelve a encuadrar
+    if (tactil && W && lienzo.clientWidth && lienzo.clientWidth !== W) encuadrado = false;
     W = lienzo.clientWidth;
     H = lienzo.clientHeight;
     if (!W || !H) return;
@@ -181,7 +195,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
   }
 
   function imanPunto(p: V, ortoDesde?: V): V {
-    const lim = 10 / escala;
+    const lim = (tactil ? 18 : 10) / escala;
     let mejor: V | null = null;
     let md = lim;
     const esquinas = [
@@ -517,7 +531,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
     g.restore();
   }
 
-  function clicArea(p: V, e: PointerEvent) {
+  function clicArea(p: V, e: MouseEvent) {
     if (!area || area.cerrada) {
       area = { pts: [imanPunto(p)], cerrada: false };
       cursorMundo = null;
@@ -526,7 +540,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
     }
     const ult = area.pts[area.pts.length - 1];
     const primero = aPant(area.pts[0]);
-    if (area.pts.length >= 3 && dist(primero, v(e.offsetX, e.offsetY)) < 10) {
+    if (area.pts.length >= 3 && dist(primero, v(e.offsetX, e.offsetY)) < (tactil ? 24 : 10)) {
       cerrarArea();
       return;
     }
@@ -543,7 +557,11 @@ export function crearMontar(ctx: Contexto): ModoUI {
   }
 
   canvas.addEventListener('dblclick', (e) => {
-    if (herramienta !== 'superficie') return;
+    // con el dedo, el doble toque se detecta aparte (no todos los navegadores lanzan dblclick)
+    if (herramienta === 'superficie' && !tactil) dobleClicArea(e);
+  });
+
+  function dobleClicArea(e: MouseEvent) {
     if (area && !area.cerrada && area.pts.length >= 3) {
       cerrarArea();
       return;
@@ -553,7 +571,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
     const est = PLANO.estancias.find((s) => puntoEnPoly(p, s.poly));
     area = est ? { pts: est.poly, cerrada: true, nombre: est.nombre, etiqueta: est.etiqueta } : null;
     pedir();
-  });
+  }
 
   // ---------- Información de estancias ----------
 
@@ -728,6 +746,20 @@ export function crearMontar(ctx: Contexto): ModoUI {
       'Clic: añadir punto · doble clic o clic en el primero: cerrar · doble clic en una estancia: su superficie · Retroceso: quitar punto · Esc: salir',
   };
 
+  const AYUDAS_TACTIL: Record<Herramienta, string> = {
+    mover: 'Pellizca para ampliar · arrastra para desplazar',
+    estancia: 'Toca una estancia para ver su información',
+    medir: 'Arrastra entre dos puntos para medir · con dos dedos: ampliar y desplazar',
+    superficie: 'Toca para poner puntos y el primero para cerrar · doble toque en una estancia: su superficie',
+  };
+  function ponerAyuda() {
+    ayuda.textContent = tactil
+      ? AYUDAS_TACTIL[herramienta]
+      : soloLectura && herramienta === 'mover'
+        ? 'Rueda: zoom · arrastra para desplazar'
+        : AYUDAS[herramienta];
+  }
+
   /** Activa una herramienta; si ya estaba activa, vuelve a mover muebles */
   function ponerHerramienta(h: Herramienta) {
     herramienta = herramienta === h ? 'mover' : h;
@@ -740,10 +772,10 @@ export function crearMontar(ctx: Contexto): ModoUI {
     bMedir.classList.toggle('on', herramienta === 'medir');
     bArea.classList.toggle('on', herramienta === 'superficie');
     canvas.style.cursor = herramienta === 'mover' ? '' : herramienta === 'estancia' ? 'pointer' : 'crosshair';
-    ayuda.textContent = AYUDAS[herramienta];
+    ponerAyuda();
     pedir();
   }
-  ayuda.textContent = AYUDAS.mover;
+  ponerAyuda();
 
   inRot.addEventListener('change', () => {
     const val = parseFloat(inRot.value);
@@ -765,6 +797,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
   // ---------- Ratón sobre el plano ----------
 
   function golpe(p: V): Colocado | undefined {
+    if (soloLectura) return;
     const lista = store.datos.colocados;
     for (let i = lista.length - 1; i >= 0; i--) {
       const m = store.mueble(lista[i].mueble);
@@ -786,9 +819,37 @@ export function crearMontar(ctx: Contexto): ModoUI {
     }
   });
 
+  /** Dos dedos: el punto del plano que queda entre ellos los sigue, y la separación marca el zoom */
+  function moverPinza() {
+    const [a, b] = [...dedos.values()];
+    if (!pinza || !b) return;
+    const c = escalar(suma(a, b), 0.5);
+    escala = Math.max(0.05, Math.min(20, (pinza.escala * dist(a, b)) / pinza.d));
+    ox = c.x - pinza.centro.x * escala;
+    oy = c.y - pinza.centro.y * escala;
+    pedir();
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     const p = aMundo(e.offsetX, e.offsetY);
+    if (tactil !== (e.pointerType === 'touch')) {
+      tactil = !tactil;
+      ponerAyuda();
+    }
+    if (tactil) {
+      dedos.set(e.pointerId, v(e.offsetX, e.offsetY));
+      if (dedos.size === 2) {
+        // el segundo dedo convierte el gesto en zoom y anula lo que empezó el primero
+        if (arr?.tipo === 'medir') medida = null;
+        arr = null;
+        const [a, b] = [...dedos.values()];
+        const c = escalar(suma(a, b), 0.5);
+        pinza = { d: Math.max(1, dist(a, b)), centro: aMundo(c.x, c.y), escala };
+        pedir();
+      }
+      if (dedos.size > 1) return;
+    }
     if (e.button === 1 || e.button === 2 || espacio) {
       arr = { tipo: 'pan', sx: e.offsetX, sy: e.offsetY, ox, oy };
       return;
@@ -801,7 +862,8 @@ export function crearMontar(ctx: Contexto): ModoUI {
       return;
     }
     if (herramienta === 'superficie') {
-      clicArea(p, e);
+      if (tactil) arr = { tipo: 'toque', sx: e.offsetX, sy: e.offsetY, ox, oy, movido: false };
+      else clicArea(p, e);
       return;
     }
     if (herramienta === 'estancia') {
@@ -837,8 +899,14 @@ export function crearMontar(ctx: Contexto): ModoUI {
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (dedos.has(e.pointerId)) dedos.set(e.pointerId, v(e.offsetX, e.offsetY));
+    if (pinza) {
+      moverPinza();
+      return;
+    }
     const p = aMundo(e.offsetX, e.offsetY);
     if (!arr) {
+      if (e.pointerType === 'touch') return; // con el dedo no hay «pasar por encima»
       if (herramienta === 'mover') {
         canvas.style.cursor = sobreAsa(e.offsetX, e.offsetY) ? 'alias' : golpe(p) ? 'move' : '';
       } else if (herramienta === 'estancia') {
@@ -856,6 +924,13 @@ export function crearMontar(ctx: Contexto): ModoUI {
     }
     switch (arr.tipo) {
       case 'pan':
+        ox = arr.ox + e.offsetX - arr.sx;
+        oy = arr.oy + e.offsetY - arr.sy;
+        pedir();
+        break;
+      case 'toque':
+        if (!arr.movido && Math.hypot(e.offsetX - arr.sx, e.offsetY - arr.sy) < 8) return;
+        arr.movido = true;
         ox = arr.ox + e.offsetX - arr.sx;
         oy = arr.oy + e.offsetY - arr.sy;
         pedir();
@@ -895,8 +970,20 @@ export function crearMontar(ctx: Contexto): ModoUI {
     }
   });
 
-  const soltar = () => {
+  const soltar = (e: PointerEvent) => {
+    dedos.delete(e.pointerId);
+    if (dedos.size < 2) pinza = null;
+    const a = arr;
     arr = null;
+    if (a?.tipo !== 'toque' || a.movido || e.type !== 'pointerup') return;
+    const aqui = v(e.offsetX, e.offsetY);
+    if (e.timeStamp - ultimoToque.t < 350 && dist(aqui, ultimoToque.p) < 25) {
+      ultimoToque.t = 0;
+      dobleClicArea(e);
+    } else {
+      ultimoToque = { t: e.timeStamp, p: aqui };
+      clicArea(aMundo(aqui.x, aqui.y), e);
+    }
   };
   canvas.addEventListener('pointerup', soltar);
   canvas.addEventListener('pointercancel', soltar);
@@ -920,6 +1007,7 @@ export function crearMontar(ctx: Contexto): ModoUI {
 
   let claveBandeja = '';
   function pintarBandeja() {
+    if (soloLectura) return;
     const d = store.datos;
     const k = JSON.stringify([d.muebles, d.colocados.map((c) => c.mueble)]);
     if (k === claveBandeja) return;

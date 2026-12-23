@@ -268,8 +268,12 @@ main {
 }
 .ayuda {
   position: absolute;
-  left: 12px;
-  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(247, 245, 240, 0.85);
+  bottom: calc(8px + env(safe-area-inset-bottom));
   color: var(--suave);
   font-size: 12px;
   pointer-events: none;
@@ -633,13 +637,26 @@ main {
   text-align: center;
 }
 
-/* ---------- Visita (móvil o sin token): solo visor ---------- */
+/* ---------- Visita (móvil o sin token): plano de consulta y visor ---------- */
 
-.visita .modos {
+.visita .modos [data-modo='construir'] {
   display: none;
 }
-.visita header {
-  grid-template-columns: 1fr auto;
+@media (max-width: 560px) {
+  header {
+    grid-template-columns: auto 1fr auto;
+  }
+  .modos {
+    justify-content: center;
+  }
+  .modos button {
+    padding: 2px 8px;
+    font-size: 16px;
+  }
+}
+/* con el dedo, botones más grandes */
+.movil .herramientas .icono {
+  padding: 9px;
 }
 
 .nube[data-estado='al-dia'],

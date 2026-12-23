@@ -10,11 +10,11 @@ import { crearVer } from './ver';
 
 registerSW({ immediate: true });
 
-// En móvil/tablet solo se habilita el visor
+// En móvil/tablet no se edita
 const movil = matchMedia('(hover: none) and (pointer: coarse)').matches;
 document.documentElement.classList.toggle('movil', movil);
-// Sin token de GitHub la app es solo de visita (solo el visor), también en el ordenador:
-// quien abre el enlace ve la casa pero no puede cambiar nada.
+// Sin token de GitHub la app es solo de visita, también en el ordenador: quien abre el enlace
+// ve la casa en 3D y el plano, con sus herramientas de medir, pero no puede cambiar nada.
 const visita = movil || !token();
 document.documentElement.classList.toggle('visita', visita);
 
@@ -23,9 +23,9 @@ app.innerHTML = `
   <header>
     <span class="marca">montador·casa</span>
     <nav class="modos">
-      <button data-modo="montar" title="Colocar los muebles en el plano">
+      <button data-modo="montar" title="${visita ? 'Ver el plano y medir' : 'Colocar los muebles en el plano'}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 12h7M13.5 3.5v6.5M13.5 14v6.5M10.5 12v3"/></svg>
-        <span>Montar</span>
+        <span>${visita ? 'Plano' : 'Montar'}</span>
       </button>
       <button data-modo="construir" title="Diseñar muebles">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12.5" width="8" height="8" rx="1"/><rect x="12.5" y="12.5" width="8" height="8" rx="1"/><rect x="8" y="3.5" width="8" height="8" rx="1"/></svg>
@@ -79,13 +79,13 @@ const ctx: Contexto = {
 };
 
 function crear(m: Modo): ModoUI {
-  if (m === 'montar') return crearMontar(ctx);
+  if (m === 'montar') return crearMontar(ctx, visita);
   if (m === 'construir') return (construir = crearConstruir(ctx));
   return crearVer(movil);
 }
 
 function irA(m: Modo) {
-  if (visita) m = 'ver';
+  if (visita && m === 'construir') m = 'ver';
   if (m === actual) return;
   if (actual) {
     creados[actual]!.desactivar();
@@ -113,6 +113,7 @@ addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea, select')) return;
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
+  if (visita && ctrl && (k === 'z' || k === 'y')) return; // nada que deshacer
   if (ctrl && k === 'z') {
     e.preventDefault();
     if (e.shiftKey) store.rehacer();
@@ -187,7 +188,7 @@ async function arrancar() {
   ]);
   await document.fonts?.ready;
   const inicial = location.hash.slice(1) as Modo;
-  irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : 'montar');
+  irA(['montar', 'construir', 'ver'].includes(inicial) ? inicial : visita ? 'ver' : 'montar');
   // se deja pintar la app un momento antes de quitar la pantalla de carga
   setTimeout(() => {
     const carga = document.getElementById('carga');
