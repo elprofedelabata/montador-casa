@@ -350,6 +350,23 @@
           "al": 30
         }
       ]
+    },
+    {
+      "id": "z3fipak7",
+      "nombre": "Mueble nuevo",
+      "color": "#e0c78a",
+      "piezas": [
+        {
+          "id": "wnw578tj",
+          "tipo": "caja",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "an": 100,
+          "fo": 50,
+          "al": 75
+        }
+      ]
     }
   ],
   "colocados": [
@@ -438,5 +455,5 @@
       "rot": 0
     }
   ],
-  "actualizado": 1798534333127
+  "actualizado": 1798534355349
 }
